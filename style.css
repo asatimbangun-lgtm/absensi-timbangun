@@ -564,14 +564,14 @@ input, textarea, select { font-family: inherit; }
 .face-frame {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 46%;
   transform: translate(-50%, -50%);
-  width: 62%;
-  aspect-ratio: 3 / 4;
-  border: 2px dashed rgba(255, 255, 255, 0.7);
-  border-radius: 50% 50% 42% 42%;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.08);
+  width: 42%;
+  aspect-ratio: 4 / 5;
+  border: 2px dashed rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
 }
+
 
 .camera-hint {
   position: absolute;
