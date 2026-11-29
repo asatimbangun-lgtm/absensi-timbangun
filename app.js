@@ -1,79 +1,143 @@
-// ===== KONFIGURASI =====
-const ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbyiopiu30K0YvWCoYBwYyb7RuK3F27Tczg9LmWwv9pJu2Q2naywG3t2XCqsM9P7tOMP/exec';
-const BANNER_INTERVAL = 3000; // ms
+/* =====================================================================
+   ABSENSI TIM BANGUN - app.js
+   ===================================================================== */
 
-// ===== STATE =====
-let state = {
-  token: null,
-  user: null, // {employeeId, employeeName, systemRole, mustChangePassword}
-  branches: [],
-  currentTab: 'dashboard',
-  selectedDate: new Date().toISOString().slice(0,10),
-  capturedPhoto: null, // base64 raw
-  attendanceInProgress: null, // 'checkin' or 'checkout'
+/* ================= KONFIG ================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyiopiu30K0YvWCoYBwYyb7RuK3F27Tczg9LmWwv9pJu2Q2naywG3t2XCqsM9P7tOMP/exec';
+
+const ACTIONS = {
+  login:        'login',
+  logout:       'logout',
+  me:           'me',
+  checkIn:      'checkIn',
+  checkOut:     'checkOut',
+  today:        'getAttendanceForDate',
+  monthly:      'listMyAttendance',
+  myBranches:   'listEmployeeBranches',
+  allBranches:  'listBranches',
+  myPositions:  'listEmployeePositions'
 };
 
-// ===== DOM REFS =====
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => document.querySelectorAll(s);
+/* ================= STATE ================= */
+const state = { token: null, user: null };
 
-// ===== HELPER =====
-function api(action, payload = {}) {
-  const body = { action, token: state.token, payload };
-  return fetch(ENDPOINT_URL, {
-    method: 'POST',
-    // HAPUS mode: 'no-cors'
-    // GANTI Content-Type menjadi text/plain agar tidak memicu preflight CORS
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
-  }).then(r => {
-    if (!r.ok) throw new Error('HTTP Error: ' + r.status);
-    return r.json(); // Langsung parse JSON karena respons sudah bisa dibaca
-  }).then(res => {
-    if (!res.ok) throw { code: res.error?.code, message: res.error?.message };
-    return res.data;
+const camState = {
+  stream: null,
+  mode: 'CHECK_IN',
+  photoBase64: null,
+  branchId: null,
+  lat: null,
+  lng: null,
+  branchInfo: null
+};
+
+const timers = { clock: null, banner: [] };
+
+/* ================= UTILITAS ================= */
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function todayStr() {
+  const n = new Date();
+  return `${n.getFullYear()}-${pad2(n.getMonth() + 1)}-${pad2(n.getDate())}`;
+}
+
+function toast(msg, ms = 2600) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)',
+    background: '#0f172a', color: '#fff', padding: '12px 18px', borderRadius: '12px',
+    fontSize: '.85rem', zIndex: '2000', boxShadow: '0 8px 24px rgba(0,0,0,.25)',
+    maxWidth: '90%', textAlign: 'center'
   });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
 }
 
-
-function toast(msg, type = 'ok') {
-  const w = document.getElementById('toast-wrap');
-  const el = document.createElement('div');
-  el.className = `toast toast-${type}`;
-  el.textContent = msg;
-  w.appendChild(el);
-  setTimeout(() => el.remove(), 3000);
+function haversineMeters(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
 }
 
+/* ================= API ================= */
+/* Pakai text/plain agar tidak memicu preflight CORS di Apps Script */
+async function api(action, payload = {}) {
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, token: state.token || '', payload })
+    });
+  } catch (e) {
+    throw new Error('Tidak bisa terhubung ke server. Periksa koneksi internet.');
+  }
+
+  let json;
+  try { json = await res.json(); }
+  catch (e) { throw new Error('Respons server tidak valid.'); }
+
+  if (!json.ok) {
+    const err = new Error((json.error && json.error.message) || 'Terjadi kesalahan.');
+    err.code = json.error && json.error.code;
+    throw err;
+  }
+  return json.data;
+}
+
+/* ================= SCREEN ================= */
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => {
     s.classList.remove('active');
     s.classList.add('hidden');
   });
-  const el = document.getElementById(id);
-  el.classList.remove('hidden');
-  el.classList.add('active');
+  const target = $(id);
+  target.classList.remove('hidden');
+  target.classList.add('active');
 }
 
-
-function showModal(id) {
-  document.getElementById(id).classList.remove('hidden');
+/* ================= BANNER ================= */
+function startBanner() {
+  timers.banner.forEach(t => clearInterval(t));
+  timers.banner = [];
+  document.querySelectorAll('.banner-track').forEach(track => {
+    let idx = 0;
+    const timer = setInterval(() => {
+      const total = track.children.length;
+      if (!total) return;
+      idx = (idx + 1) % total;
+      track.style.transform = `translateX(-${idx * 100}%)`;
+    }, 3000);
+    timers.banner.push(timer);
+  });
 }
-function hideModal(id) {
-  document.getElementById(id).classList.add('hidden');
-}
 
-// ===== LOGIN =====
-document.getElementById('login-form').addEventListener('submit', async (e) => {
+/* ================= LOGIN ================= */
+$('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const username = document.getElementById('login-username').value.trim();
-  const password = document.getElementById('login-password').value;
-  const btn = document.getElementById('login-btn');
+  const username = $('login-username').value.trim();
+  const password = $('login-password').value;
+  const btn = $('login-btn');
+
   btn.disabled = true;
   btn.textContent = '⏳ Masuk...';
-  document.getElementById('login-error').classList.add('hidden');
+  $('login-error').classList.add('hidden');
+
   try {
-    const data = await api('login', { username, password });
+    const data = await api(ACTIONS.login, { username, password });
     state.token = data.token;
     state.user = data;
     localStorage.setItem('token', data.token);
@@ -81,8 +145,8 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     initHome();
     showScreen('screen-home');
   } catch (err) {
-    document.getElementById('login-error').textContent = err.message || 'Gagal login';
-    document.getElementById('login-error').classList.remove('hidden');
+    $('login-error').textContent = err.message || 'Gagal login';
+    $('login-error').classList.remove('hidden');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Masuk';
@@ -91,8 +155,8 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
 /* Toggle tampil/sembunyi password */
 (function initPasswordToggle() {
-  const btn = document.getElementById('toggle-pw');
-  const input = document.getElementById('login-password');
+  const btn = $('toggle-pw');
+  const input = $('login-password');
   if (!btn || !input) return;
   btn.addEventListener('click', () => {
     const show = input.type === 'password';
@@ -102,524 +166,453 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   });
 })();
 
-
-// ===== INIT HOME =====
-function initHome() {
-  const u = state.user;
-  document.getElementById('user-name').textContent = u.employeeName;
-  document.getElementById('user-role-badge').textContent = u.systemRole;
-  renderDashboard();
-  startClock();
-  startBanner();
-  loadBranches();
-}
-
-function startClock() {
-  function tick() {
-    const now = new Date();
-    const jam = now.getHours().toString().padStart(2,'0');
-    const menit = now.getMinutes().toString().padStart(2,'0');
-    document.getElementById('jam').textContent = `${jam}:${menit}`;
-    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-    const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    const d = days[now.getDay()];
-    const tgl = now.getDate();
-    const bln = months[now.getMonth()];
-    const thn = now.getFullYear();
-    document.getElementById('tanggal').textContent = `${d}, ${tgl} ${bln} ${thn}`;
-  }
-  tick();
-  setInterval(tick, 60000);
-}
-
-function startBanner() {
-  let idx = 0;
-  const tracks = [document.getElementById('banner-track'), document.getElementById('home-banner-track')];
-  setInterval(() => {
-    idx = (idx + 1) % 3;
-    tracks.forEach(t => { if(t) t.style.transform = `translateX(-${idx * 100}%)`; });
-  }, BANNER_INTERVAL);
-}
-
-async function loadBranches() {
-  try {
-    state.branches = await api('listBranches');
-  } catch(e) { /* diam */ }
-}
-
-// ===== RENDER DASHBOARD (berdasarkan role) =====
-function renderDashboard() {
-  const container = document.getElementById('dynamic-content');
-  const role = state.user.systemRole;
-  if (role === 'SUPERADMIN') renderSuperadmin(container);
-  else if (role === 'CEO') renderCEO(container);
-  else renderKaryawan(container);
-}
-
-function renderSuperadmin(container) {
-  container.innerHTML = `
-    <div class="tab-bar" id="admin-tabs">
-      <div class="tab-item active" data-tab="monitoring">📊 Monitoring</div>
-      <div class="tab-item" data-tab="izin">📋 Izin/Cuti</div>
-      <div class="tab-item" data-tab="manage">👥 Kelola</div>
-      <div class="tab-item" data-tab="laporan">📄 Laporan</div>
-    </div>
-    <div id="admin-monitoring" class="tab-content"></div>
-    <div id="admin-izin" class="tab-content hidden"></div>
-    <div id="admin-manage" class="tab-content hidden"></div>
-    <div id="admin-laporan" class="tab-content hidden"></div>
-  `;
-  // Event tabs
-  document.querySelectorAll('#admin-tabs .tab-item').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('#admin-tabs .tab-item').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      document.querySelectorAll('#dynamic-content .tab-content').forEach(c => c.classList.add('hidden'));
-      document.getElementById(`admin-${tab.dataset.tab}`).classList.remove('hidden');
-      if (tab.dataset.tab === 'monitoring') loadMonitoring('admin-monitoring');
-      if (tab.dataset.tab === 'izin') loadIzinCuti('admin-izin');
-      if (tab.dataset.tab === 'laporan') renderLaporan('admin-laporan');
-    });
-  });
-  loadMonitoring('admin-monitoring');
-}
-
-function renderCEO(container) {
-  container.innerHTML = `
-    <div class="stats-grid" id="ceo-stats"></div>
-    <div class="tab-bar" id="ceo-tabs">
-      <div class="tab-item active" data-tab="monitoring">📊 Monitoring</div>
-      <div class="tab-item" data-tab="izin">📋 Izin/Cuti</div>
-    </div>
-    <div id="ceo-monitoring" class="tab-content"></div>
-    <div id="ceo-izin" class="tab-content hidden"></div>
-  `;
-  loadCEOSummary();
-  document.querySelectorAll('#ceo-tabs .tab-item').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('#ceo-tabs .tab-item').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      document.querySelectorAll('#ceo-monitoring, #ceo-izin').forEach(c => c.classList.add('hidden'));
-      document.getElementById(`ceo-${tab.dataset.tab}`).classList.remove('hidden');
-      if (tab.dataset.tab === 'monitoring') loadMonitoring('ceo-monitoring');
-      if (tab.dataset.tab === 'izin') loadIzinCuti('ceo-izin');
-    });
-  });
-  loadMonitoring('ceo-monitoring');
-}
-
-function renderKaryawan(container) {
-  container.innerHTML = `
-    <div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
-      <button id="btn-absen" class="btn btn-primary">📷 Absen Sekarang</button>
-      <button id="btn-profil" class="btn btn-ghost">👤 Profil</button>
-    </div>
-    <div id="absen-status" style="margin-bottom:12px"></div>
-    <div id="proyek-list" style="margin-bottom:16px"></div>
-    <div class="stats-grid" id="karyawan-stats"></div>
-    <div style="margin-top:16px">
-      <h3 style="font-size:.9rem;margin-bottom:8px;color:#64748b">Riwayat Hari Ini</h3>
-      <div id="riwayat-list"></div>
-    </div>
-  `;
-  document.getElementById('btn-absen').addEventListener('click', openCamera);
-  document.getElementById('btn-profil').addEventListener('click', showProfil);
-  loadKaryawanStatus();
-  loadKaryawanStats();
-  loadRiwayat();
-}
-
-// ===== MONITORING (SUPERADMIN & CEO) =====
-async function loadMonitoring(containerId) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  container.innerHTML = `
-    <div class="filter-row">
-      <input type="date" id="mon-date" value="${state.selectedDate}" />
-      <button id="mon-refresh" class="btn btn-sm btn-primary">🔄</button>
-    </div>
-    <div id="mon-list" class="card-list">Memuat...</div>
-  `;
-  document.getElementById('mon-date').addEventListener('change', (e) => {
-    state.selectedDate = e.target.value;
-    fetchMonitoring(containerId);
-  });
-  document.getElementById('mon-refresh').addEventListener('click', () => fetchMonitoring(containerId));
-  fetchMonitoring(containerId);
-}
-
-async function fetchMonitoring(containerId) {
-  const list = document.querySelector(`#${containerId} #mon-list`);
-  if (!list) return;
-  list.innerHTML = '⏳ Memuat...';
-  try {
-    const data = await api('getDailyAttendance', { date: state.selectedDate });
-    if (!data.result || data.result.length === 0) {
-      list.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b">Tidak ada data</div>';
-      return;
-    }
-    list.innerHTML = data.result.map(emp => {
-      const att = emp.attendance;
-      const status = emp.overallStatus;
-      let badgeClass = 'badge-alfa';
-      let badgeText = 'Alfa';
-      if (status === 'PRESENT' || status === 'LATE' || status === 'CHECKED_IN') { badgeClass = 'badge-hadir'; badgeText = 'Hadir'; }
-      if (emp.leaves.length > 0) { badgeClass = 'badge-cuti'; badgeText = 'Cuti'; }
-      if (emp.permissions.length > 0) {
-        const t = emp.permissions[0].permissionType;
-        badgeClass = t === 'SICK' ? 'badge-sakit' : 'badge-izin';
-        badgeText = t === 'SICK' ? 'Sakit' : 'Izin';
-      }
-      return `
-        <div class="emp-card" data-eid="${emp.employeeId}" onclick="openDetail('${emp.employeeId}','${state.selectedDate}')">
-          <div class="left">
-            <div class="avatar">${emp.employeeName.charAt(0).toUpperCase()}</div>
-            <div class="info">
-              <div class="name">${emp.employeeName}</div>
-              <div class="detail">${att ? '🕐 '+att.checkIn.time + (att.checkOut.time ? ' → '+att.checkOut.time : '') : 'Belum absen'}</div>
-            </div>
-          </div>
-          <div class="status-badge ${badgeClass}">${badgeText}</div>
-        </div>
-      `;
-    }).join('');
-  } catch(e) {
-    list.innerHTML = '<div style="color:#B91C1C">Gagal memuat: '+e.message+'</div>';
-  }
-}
-
-// ===== IZIN/CUTI MONITORING =====
-async function loadIzinCuti(containerId) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  container.innerHTML = `
-    <div class="filter-row">
-      <input type="date" id="izin-date" value="${state.selectedDate}" />
-      <button id="izin-refresh" class="btn btn-sm btn-primary">🔄</button>
-    </div>
-    <div id="izin-list" class="card-list">Memuat...</div>
-  `;
-  document.getElementById('izin-date').addEventListener('change', (e) => {
-    state.selectedDate = e.target.value;
-    fetchIzinCuti(containerId);
-  });
-  document.getElementById('izin-refresh').addEventListener('click', () => fetchIzinCuti(containerId));
-  fetchIzinCuti(containerId);
-}
-
-async function fetchIzinCuti(containerId) {
-  const list = document.querySelector(`#${containerId} #izin-list`);
-  if (!list) return;
-  list.innerHTML = '⏳ Memuat...';
-  try {
-    const data = await api('getDailyAttendance', { date: state.selectedDate });
-    const items = data.result.filter(e => e.leaves.length > 0 || e.permissions.length > 0);
-    if (items.length === 0) {
-      list.innerHTML = '<div style="text-align:center;padding:20px;color:#64748b">Tidak ada izin/cuti</div>';
-      return;
-    }
-    list.innerHTML = items.map(emp => {
-      const l = emp.leaves[0];
-      const p = emp.permissions[0];
-      const req = l || p;
-      const type = l ? 'Cuti' : (p.permissionType === 'SICK' ? 'Sakit' : 'Izin');
-      let badge = '';
-      let actionBtn = '';
-      if (l) {
-        const st = l.status;
-        if (st === 'PENDING') {
-          badge = '<span class="status-badge badge-pending">⏳ Perlu Tindakan</span>';
-          if (state.user.systemRole === 'SUPERADMIN') {
-            actionBtn = `
-              <button class="btn btn-sm btn-success" onclick="decideLeave('${l.requestId}','APPROVED')">✅ Setujui</button>
-              <button class="btn btn-sm btn-danger" onclick="decideLeave('${l.requestId}','REJECTED')">❌ Tolak</button>
-            `;
-          }
-        } else if (st === 'APPROVED') badge = '<span class="status-badge badge-approved">✅ Disetujui</span>';
-        else badge = '<span class="status-badge badge-rejected">❌ Ditolak</span>';
-      } else {
-        badge = '<span class="status-badge badge-izin">📋 Ditinjau Admin</span>';
-      }
-      const alasan = req ? req.reason : '';
-      return `
-        <div class="emp-card">
-          <div class="left">
-            <div class="avatar">${emp.employeeName.charAt(0)}</div>
-            <div class="info">
-              <div class="name">${emp.employeeName} — ${type}</div>
-              <div class="detail">${alasan}</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center">
-            ${badge} ${actionBtn}
-          </div>
-        </div>
-      `;
-    }).join('');
-  } catch(e) {
-    list.innerHTML = '<div style="color:#B91C1C">Gagal: '+e.message+'</div>';
-  }
-}
-
-// ===== DECIDE LEAVE =====
-window.decideLeave = async (requestId, decision) => {
-  const notes = decision === 'REJECTED' ? prompt('Alasan penolakan:') : '';
-  if (decision === 'REJECTED' && !notes) { toast('Alasan wajib diisi', 'err'); return; }
-  try {
-    await api('decideLeaveRequest', { requestId, decision, notes });
-    toast('Berhasil', 'ok');
-    loadIzinCuti('admin-izin');
-  } catch(e) { toast(e.message, 'err'); }
-};
-
-// ===== CEO SUMMARY =====
-async function loadCEOSummary() {
-  const container = document.getElementById('ceo-stats');
-  if (!container) return;
-  try {
-    const data = await api('getDailyAttendance', { date: state.selectedDate });
-    const hadir = data.result.filter(e => e.attendance && e.attendance.checkIn.time).length;
-    const sudahPulang = data.result.filter(e => e.attendance && e.attendance.checkOut.time).length;
-    const cuti = data.result.filter(e => e.leaves.length > 0).length;
-    const sakit = data.result.filter(e => e.permissions.some(p => p.permissionType === 'SICK')).length;
-    container.innerHTML = `
-      <div class="stat-card"><div class="num">${data.totalEmployees}</div><div class="lbl">Total Karyawan</div></div>
-      <div class="stat-card"><div class="num">${hadir}</div><div class="lbl">Masuk</div></div>
-      <div class="stat-card"><div class="num">${sudahPulang}</div><div class="lbl">Sudah Pulang</div></div>
-      <div class="stat-card"><div class="num">${cuti+sakit}</div><div class="lbl">Cuti/Sakit</div></div>
-    `;
-  } catch(e) { container.innerHTML = '<div style="color:#B91C1C">Gagal load</div>'; }
-}
-
-// ===== KARYAWAN: STATUS, PROYEK, STATS, RIWAYAT =====
-async function loadKaryawanStatus() {
-  const el = document.getElementById('absen-status');
-  try {
-    const data = await api('getDailyAttendance', { date: state.selectedDate });
-    const saya = data.result.find(e => e.employeeId === state.user.employeeId);
-    if (saya && saya.attendance) {
-      const a = saya.attendance;
-      el.innerHTML = `
-        <div style="display:flex;gap:16px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px">
-          <div style="flex:1;text-align:center">
-            <div style="font-size:.7rem;color:#64748b">Masuk</div>
-            <div style="font-weight:700;font-size:1.1rem">${a.checkIn.time || '--:--'}</div>
-          </div>
-          <div style="flex:1;text-align:center">
-            <div style="font-size:.7rem;color:#64748b">Pulang</div>
-            <div style="font-weight:700;font-size:1.1rem">${a.checkOut.time || '--:--'}</div>
-          </div>
-        </div>
-      `;
-    } else {
-      el.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b">Belum absen hari ini</div>';
-    }
-  } catch(e) { el.innerHTML = ''; }
-}
-
-async function loadKaryawanStats() {
-  const container = document.getElementById('karyawan-stats');
-  try {
-    const data = await api('getAttendanceReport', { month: state.selectedDate.slice(0,7), employeeId: state.user.employeeId });
-    const emp = data.employees[0];
-    if (!emp) { container.innerHTML = ''; return; }
-    const totalLemburJam = Math.floor(emp.overtimeMinutes / 60);
-    const totalTelatJam = Math.floor(emp.lateCount * 0); // lateCount per hari, bisa disesuaikan
-    container.innerHTML = `
-      <div class="stat-card"><div class="num">${emp.presentCount}</div><div class="lbl">Total Masuk</div></div>
-      <div class="stat-card"><div class="num">${totalLemburJam}</div><div class="lbl">Lembur (jam)</div></div>
-      <div class="stat-card"><div class="num">${emp.lateCount}</div><div class="lbl">Telat (hari)</div></div>
-      <div class="stat-card"><div class="num">${emp.earlyLeaveCount}</div><div class="lbl">Izin (hari)</div></div>
-    `;
-  } catch(e) { container.innerHTML = ''; }
-}
-
-async function loadRiwayat() {
-  const container = document.getElementById('riwayat-list');
-  try {
-    const data = await api('listMyAttendance', { month: state.selectedDate.slice(0,7) });
-    if (!data.items || data.items.length === 0) {
-      container.innerHTML = '<div style="color:#64748b">Belum ada riwayat</div>';
-      return;
-    }
-    container.innerHTML = data.items.slice(0,7).map(item => `
-      <div class="emp-card" onclick="showDetailHarian('${item.attendanceId}')">
-        <div class="left">
-          <div class="info">
-            <div class="name">${item.attendanceDate}</div>
-            <div class="detail">${item.checkInTime} → ${item.checkOutTime || '—'}</div>
-          </div>
-        </div>
-        <div class="status-badge badge-hadir">${item.attendanceStatus}</div>
-      </div>
-    `).join('');
-  } catch(e) { container.innerHTML = ''; }
-}
-
-window.showDetailHarian = (attendanceId) => {
-  // bisa fetch detail via getAttendanceForDate atau listMyAttendance
-  toast('Fitur detail harian menyusul', 'ok');
-};
-
-// ===== PROYEK LIST =====
-async function loadProyek() {
-  const container = document.getElementById('proyek-list');
-  try {
-    const branches = await api('listBranches');
-    if (branches.length === 0) {
-      container.innerHTML = '<div style="color:#64748b">Tidak ada proyek</div>';
-      return;
-    }
-    container.innerHTML = '<h3 style="font-size:.9rem;margin-bottom:8px;color:#64748b">📍 Lokasi Proyek</h3>' +
-      branches.map(b => `
-        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:8px">
-          <strong>${b.branchName}</strong>
-          <div style="font-size:.75rem;color:#64748b">${b.address || ''}</div>
-        </div>
-      `).join('');
-  } catch(e) { container.innerHTML = ''; }
-}
-
-// ===== PROFIL KARYAWAN =====
-function showProfil() {
-  const modal = document.getElementById('detail-modal');
-  document.getElementById('detail-title').textContent = '👤 Profil Saya';
-  const user = state.user;
-  document.getElementById('detail-content').innerHTML = `
-    <div style="text-align:center;margin-bottom:16px">
-      <div style="width:80px;height:80px;border-radius:50%;background:#DBEAFE;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 8px;color:#1D4ED8">${user.employeeName.charAt(0)}</div>
-      <strong style="font-size:1.1rem">${user.employeeName}</strong>
-      <div style="color:#64748b;font-size:.85rem">${user.systemRole}</div>
-    </div>
-    <div style="margin-bottom:12px">
-      <button class="btn btn-sm btn-ghost" onclick="gantiPassword()">🔑 Ganti Password</button>
-    </div>
-  `;
-  showModal('detail-modal');
-}
-
-function gantiPassword() {
-  const pwBaru = prompt('Password baru (min 8 karakter):');
-  if (!pwBaru || pwBaru.length < 8) { toast('Password minimal 8 karakter', 'err'); return; }
-  const pwLama = prompt('Password lama:');
-  if (!pwLama) return;
-  api('changeOwnPassword', { oldPassword: pwLama, newPassword: pwBaru })
-    .then(() => { toast('Password berhasil diganti', 'ok'); hideModal('detail-modal'); })
-    .catch(e => toast(e.message, 'err'));
-}
-
-// ===== KAMERA & ABSEN =====
-async function openCamera() {
-  const modal = document.getElementById('camera-modal');
-  showModal('camera-modal');
-  const video = document.getElementById('camera-video');
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
-    video.srcObject = stream;
-    video.play();
-  } catch(e) {
-    toast('Tidak bisa akses kamera', 'err');
-    hideModal('camera-modal');
-    return;
-  }
-  state.attendanceInProgress = null;
-  document.getElementById('photo-preview-area').classList.add('hidden');
-  document.getElementById('camera-actions').classList.remove('hidden');
-  document.getElementById('reason-input').value = '';
-}
-
-document.getElementById('btn-capture').addEventListener('click', () => {
-  const video = document.getElementById('camera-video');
-  const canvas = document.getElementById('camera-canvas');
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(video, 0, 0);
-  const base64 = canvas.toDataURL('image/jpeg', 0.6).split(',')[1]; // kompres
-  state.capturedPhoto = base64;
-  document.getElementById('photo-preview').src = 'data:image/jpeg;base64,' + base64;
-  document.getElementById('photo-preview-area').classList.remove('hidden');
-  document.getElementById('camera-actions').classList.add('hidden');
-  // stop kamera
-  const stream = video.srcObject;
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  video.srcObject = null;
-});
-
-document.getElementById('btn-cancel-camera').addEventListener('click', () => {
-  const stream = document.getElementById('camera-video').srcObject;
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  hideModal('camera-modal');
-});
-
-document.getElementById('btn-submit-attendance').addEventListener('click', async () => {
-  const reason = document.getElementById('reason-input').value.trim();
-  if (!state.capturedPhoto) { toast('Ambil foto dulu', 'err'); return; }
-  // cek apakah checkin atau checkout? Tentukan berdasarkan status hari ini
-  try {
-    const data = await api('getDailyAttendance', { date: state.selectedDate });
-    const saya = data.result.find(e => e.employeeId === state.user.employeeId);
-    const isCheckIn = !saya || !saya.attendance || !saya.attendance.checkIn.time;
-    const action = isCheckIn ? 'checkIn' : 'checkOut';
-    // ambil branch pertama
-    const branch = state.branches[0];
-    if (!branch) { toast('Tidak ada proyek terdaftar', 'err'); return; }
-    // dapatkan posisi GPS
-    let lat = 0, lng = 0;
-    try {
-      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 5000 }));
-      lat = pos.coords.latitude;
-      lng = pos.coords.longitude;
-    } catch(e) { /* gunakan default */ }
-    const payload = {
-      branchId: branch.branchId,
-      latitude: lat || branch.latitude,
-      longitude: lng || branch.longitude,
-      photoBase64: state.capturedPhoto,
-      reason: reason || ''
-    };
-    const result = await api(action, payload);
-    toast(`${action === 'checkIn' ? 'Check-in' : 'Check-out'} berhasil!`, 'ok');
-    hideModal('camera-modal');
-    loadKaryawanStatus();
-    loadKaryawanStats();
-    loadRiwayat();
-  } catch(e) {
-    if (e.code === 'REASON_REQUIRED') {
-      toast('Harap isi alasan terlebih dahulu', 'err');
-      document.getElementById('reason-input').focus();
-    } else {
-      toast(e.message, 'err');
-    }
-  }
-});
-
-// ===== LOGOUT =====
-document.getElementById('btn-logout').addEventListener('click', async () => {
-  try { await api('logout'); } catch(e) {}
+/* ================= SESI ================= */
+function clearSession() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
   state.token = null;
   state.user = null;
-  localStorage.clear();
+  if (timers.clock) clearInterval(timers.clock);
+  timers.clock = null;
+  closeCamera();
+}
+
+async function logout() {
+  if (!confirm('Keluar dari aplikasi?')) return;
+  try { await api(ACTIONS.logout); } catch (e) { /* abaikan, sesi tetap dibersihkan */ }
+  clearSession();
+  $('login-password').value = '';
+  $('login-error').classList.add('hidden');
   showScreen('screen-login');
+}
+
+function isAuthError(e) {
+  if (e && e.code === 'AUTH') {
+    toast('Sesi berakhir. Silakan login lagi.');
+    clearSession();
+    showScreen('screen-login');
+    return true;
+  }
+  return false;
+}
+
+/* ================= HOME ================= */
+function initHome() {
+  const u = state.user;
+  const badge = $('user-role-badge');
+  badge.textContent = u.systemRole || '';
+  badge.style.cursor = 'pointer';
+  badge.title = 'Klik untuk keluar';
+  badge.onclick = logout;
+
+  if (u.systemRole === 'EMPLOYEE') {
+    renderKaryawan();
+  } else {
+    $('dynamic-content').innerHTML = `
+      <div class="card" style="text-align:center;padding:24px;">
+        <p><strong>Halo, ${esc(u.employeeName)}</strong></p>
+        <p style="color:#64748b;font-size:.85rem;margin-top:6px;">
+          Dashboard untuk role ${esc(u.systemRole)} sedang dibuat.
+        </p>
+      </div>`;
+  }
+}
+
+function renderKaryawan() {
+  const u = state.user;
+  const now = new Date();
+  const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli',
+                 'Agustus','September','Oktober','November','Desember'];
+  const tglStr = `${hari[now.getDay()]}, ${now.getDate()} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+
+  $('dynamic-content').innerHTML = `
+    <p class="home-date">${tglStr}</p>
+    <p class="home-greeting">Halo, <span id="greet-name">${esc(u.employeeName)}</span> <span id="greet-pos"></span></p>
+    <div class="home-time" id="home-clock">--:--:--</div>
+
+    <div class="banner-slider" style="margin-bottom:16px;">
+      <div class="banner-track">
+        <img src="assets/banner1.jpg" class="banner-img" alt="Banner 1" />
+        <img src="assets/banner2.jpg" class="banner-img" alt="Banner 2" />
+        <img src="assets/banner3.jpg" class="banner-img" alt="Banner 3" />
+      </div>
+    </div>
+
+    <div class="absensi-strip">
+      <div class="absensi-cell">
+        <div class="label">Jam Masuk</div>
+        <div class="time" id="strip-in">--:--</div>
+        <div class="meta" id="strip-in-meta"></div>
+      </div>
+      <div class="absensi-cell">
+        <div class="label">Jam Pulang</div>
+        <div class="time" id="strip-out">--:--</div>
+        <div class="meta" id="strip-out-meta"></div>
+      </div>
+    </div>
+
+    <div class="absen-buttons">
+      <button class="btn-absen btn-masuk" id="btn-masuk" disabled>
+        <span class="ic">📷</span> Absen Masuk
+      </button>
+      <button class="btn-absen btn-keluar" id="btn-keluar" disabled>
+        <span class="ic">📷</span> Absen Pulang
+      </button>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-box" id="menu-izin"><div class="ic">📝</div><div class="txt">Izin</div></div>
+      <div class="menu-box" id="menu-cuti"><div class="ic">🌴</div><div class="txt">Cuti</div></div>
+      <div class="menu-box" id="menu-profil"><div class="ic">👤</div><div class="txt">Profil</div></div>
+    </div>
+
+    <p class="section-title">Statistik Bulan Ini</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num" id="st-masuk">-</div><div class="lbl">Total Masuk</div></div>
+      <div class="stat-card"><div class="num" id="st-lembur">-</div><div class="lbl">Lembur (menit)</div></div>
+      <div class="stat-card"><div class="num" id="st-telat">-</div><div class="lbl">Telat (menit)</div></div>
+      <div class="stat-card"><div class="num" id="st-izin">-</div><div class="lbl">Izin / Cuti</div></div>
+    </div>
+
+    <footer class="login-footer">Asa Yantama 2026</footer>
+  `;
+
+  $('btn-masuk').addEventListener('click', () => openCamera('CHECK_IN'));
+  $('btn-keluar').addEventListener('click', () => openCamera('CHECK_OUT'));
+  $('menu-izin').addEventListener('click', () => toast('Menu Izin segera hadir'));
+  $('menu-cuti').addEventListener('click', () => toast('Menu Cuti segera hadir'));
+  $('menu-profil').addEventListener('click', () => toast('Menu Profil segera hadir'));
+
+  startClock();
+  startBanner();
+  loadPosition();
+  loadTodayAttendance();
+  loadMonthlyStats();
+}
+
+/* Jam real-time */
+function startClock() {
+  if (timers.clock) clearInterval(timers.clock);
+  const tick = () => {
+    const el = $('home-clock');
+    if (!el) return;
+    const n = new Date();
+    el.textContent = [n.getHours(), n.getMinutes(), n.getSeconds()].map(pad2).join(':');
+  };
+  tick();
+  timers.clock = setInterval(tick, 1000);
+}
+
+/* Jabatan karyawan */
+async function loadPosition() {
+  try {
+    const res = await api(ACTIONS.myPositions, { employeeId: state.user.employeeId });
+    const items = Array.isArray(res) ? res : (res.items || []);
+    const el = $('greet-pos');
+    if (el && items.length) {
+      el.textContent = `(${items[0].positionName || items[0].positionCode})`;
+    }
+  } catch (e) {
+    if (isAuthError(e)) return;
+    console.warn('Gagal muat jabatan:', e.message);
+  }
+}
+
+/* Absensi hari ini */
+async function loadTodayAttendance() {
+  const btnMasuk = $('btn-masuk');
+  const btnKeluar = $('btn-keluar');
+  try {
+    const data = await api(ACTIONS.today, { employeeId: state.user.employeeId, date: todayStr() });
+    const hasIn = !!(data && data.checkInTime);
+    const hasOut = !!(data && data.checkOutTime);
+
+    $('strip-in').textContent = hasIn ? data.checkInTime : '--:--';
+    $('strip-in-meta').textContent = hasIn ? (data.checkInBranchName || '') : '';
+    $('strip-out').textContent = hasOut ? data.checkOutTime : '--:--';
+    $('strip-out-meta').textContent =
+      hasIn && data.lateMinutes > 0 ? `Telat ${data.lateMinutes} mnt` : '';
+
+    btnMasuk.disabled = hasIn;
+    btnKeluar.disabled = !hasIn || hasOut;
+  } catch (e) {
+    if (isAuthError(e)) return;
+    console.warn('Gagal muat absensi hari ini:', e.message);
+    btnMasuk.disabled = false;
+    btnKeluar.disabled = true;
+  }
+}
+
+/* Statistik bulan berjalan */
+async function loadMonthlyStats() {
+  try {
+    const data = await api(ACTIONS.monthly, {});
+    const items = data.items || [];
+    let masuk = 0, lembur = 0, telat = 0;
+    items.forEach(r => {
+      if (r.checkInTime) masuk++;
+      lembur += r.overtimeMinutes || 0;
+      telat += r.lateMinutes || 0;
+    });
+    $('st-masuk').textContent = masuk;
+    $('st-lembur').textContent = lembur;
+    $('st-telat').textContent = telat;
+    $('st-izin').textContent = 0; // diisi setelah modul Izin/Cuti dibuat
+  } catch (e) {
+    if (isAuthError(e)) return;
+    console.warn('Gagal muat statistik:', e.message);
+  }
+}
+
+/* ================= KAMERA + ABSEN ================= */
+async function openCamera(mode) {
+  camState.mode = mode;
+  camState.photoBase64 = null;
+  camState.branchId = null;
+  camState.lat = camState.lng = null;
+  camState.branchInfo = null;
+
+  if (camState.stream) {
+    camState.stream.getTracks().forEach(t => t.stop());
+    camState.stream = null;
+  }
+
+  $('camera-title').textContent = mode === 'CHECK_IN' ? 'Absen Masuk' : 'Absen Pulang';
+  $('camera-modal').classList.remove('hidden');
+  $('reason-wrap').classList.add('hidden');
+  $('reason-info').textContent = '';
+  $('camera-error').classList.add('hidden');
+  $('btn-submit-absen').classList.add('hidden');
+  $('btn-submit-absen').disabled = false;
+  $('btn-submit-absen').textContent = 'Kirim Absen';
+  $('btn-shutter').classList.remove('hidden');
+  $('absen-reason').value = '';
+  $('camera-canvas').classList.add('hidden');
+  $('camera-video').classList.remove('hidden');
+  $('camera-video').classList.add('mirror');
+
+  const infoEl = $('branch-info');
+  infoEl.className = 'branch-info hidden';
+  infoEl.textContent = '';
+
+  /* 1. GPS */
+  try {
+    const pos = await new Promise((res, rej) =>
+      navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 15000 })
+    );
+    camState.lat = pos.coords.latitude;
+    camState.lng = pos.coords.longitude;
+  } catch (e) {
+    showCamError('Gagal ambil lokasi GPS: ' + e.message + '. Aktifkan izin lokasi di browser.');
+    return;
+  }
+
+  /* 2. Tentukan proyek */
+  try {
+    camState.branchId = await pickBranchForAttendance(camState.lat, camState.lng);
+  } catch (e) {
+    if (isAuthError(e)) return;
+    showCamError('Gagal ambil data proyek: ' + e.message);
+    return;
+  }
+
+  /* 3. Info lokasi */
+  const bi = camState.branchInfo;
+  if (bi) {
+    if (bi.ok) {
+      infoEl.textContent = `📍 ${bi.name} (${bi.dist} m dari titik lokasi)`;
+      infoEl.className = 'branch-info ok';
+    } else {
+      infoEl.textContent = `⚠️ Di luar radius. Terdekat: ${bi.name} (${bi.dist} m). Alasan wajib diisi.`;
+      infoEl.className = 'branch-info warn';
+    }
+  }
+
+  /* 4. Kamera: depan dulu, fallback belakang */
+  try {
+    camState.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user' }, audio: false
+    });
+  } catch (e1) {
+    try {
+      camState.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }, audio: false
+      });
+      $('camera-video').classList.remove('mirror');
+    } catch (e2) {
+      showCamError('Tidak bisa mengakses kamera: ' + e2.message);
+      return;
+    }
+  }
+  $('camera-video').srcObject = camState.stream;
+}
+
+/* Pilih proyek: di dalam radius salah satu → itu; jika tidak → primary */
+async function pickBranchForAttendance(lat, lng) {
+  const assigned = await api(ACTIONS.myBranches, { employeeId: state.user.employeeId });
+  const assignedItems = Array.isArray(assigned) ? assigned : (assigned.items || []);
+  if (!assignedItems.length) throw new Error('Anda belum ditugaskan ke proyek mana pun.');
+  const assignedIds = new Set(assignedItems.map(b => String(b.branchId)));
+
+  const allRes = await api(ACTIONS.allBranches, { status: 'ACTIVE', page: 1, pageSize: 200 });
+  const allItems = Array.isArray(allRes) ? allRes : (allRes.items || []);
+
+  const activeAssigned = allItems
+    .filter(b => assignedIds.has(String(b.branchId)))
+    .filter(b => Number.isFinite(Number(b.latitude)) && Number.isFinite(Number(b.longitude)))
+    .map(b => ({
+      branchId: String(b.branchId),
+      branchName: String(b.branchName),
+      radiusMeters: Number(b.radiusMeters) || 100,
+      dist: haversineMeters(lat, lng, Number(b.latitude), Number(b.longitude))
+    }));
+
+  if (!activeAssigned.length) throw new Error('Tidak ada lokasi aktif yang ditugaskan. Hubungi admin.');
+
+  const inside = activeAssigned
+    .filter(b => b.dist <= b.radiusMeters)
+    .sort((a, b) => a.dist - b.dist);
+
+  if (inside.length) {
+    camState.branchInfo = { ok: true, name: inside[0].branchName, dist: Math.round(inside[0].dist) };
+    return inside[0].branchId;
+  }
+
+  const primaryId = String((assignedItems.find(x => x.isPrimary) || {}).branchId || '');
+  const primaryActive = activeAssigned.find(b => b.branchId === primaryId);
+  const chosen = primaryActive || [...activeAssigned].sort((a, b) => a.dist - b.dist)[0];
+
+  camState.branchInfo = { ok: false, name: chosen.branchName, dist: Math.round(chosen.dist) };
+  return chosen.branchId;
+}
+
+function showCamError(msg) {
+  const el = $('camera-error');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function closeCamera() {
+  if (camState.stream) {
+    camState.stream.getTracks().forEach(t => t.stop());
+    camState.stream = null;
+  }
+  const modal = $('camera-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+/* Jepret: bekukan frame, tanpa mirror */
+$('btn-shutter').addEventListener('click', () => {
+  const video = $('camera-video');
+  const canvas = $('camera-canvas');
+  if (!video.videoWidth) {
+    showCamError('Kamera belum siap, tunggu sebentar lalu coba lagi.');
+    return;
+  }
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  camState.photoBase64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+
+  if (camState.stream) {
+    camState.stream.getTracks().forEach(t => t.stop());
+    camState.stream = null;
+  }
+  video.classList.add('hidden');
+  canvas.classList.remove('hidden');
+  $('btn-shutter').classList.add('hidden');
+  $('btn-submit-absen').classList.remove('hidden');
+  $('camera-error').classList.add('hidden');
 });
 
-// ===== CEK TOKEN TERSIMPAN =====
-(async function init() {
+$('camera-close').addEventListener('click', closeCamera);
+
+/* Kirim absen */
+$('btn-submit-absen').addEventListener('click', async () => {
+  const btn = $('btn-submit-absen');
+  const reason = $('absen-reason').value.trim();
+
+  if (!camState.photoBase64) {
+    showCamError('Foto belum diambil.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Mengirim...';
+  $('camera-error').classList.add('hidden');
+
+  try {
+    const payload = {
+      branchId: camState.branchId,
+      latitude: camState.lat,
+      longitude: camState.lng,
+      photoBase64: camState.photoBase64,
+      photoFileName: camState.mode + '_' + Date.now() + '.jpg',
+      reason: reason,
+      idempotencyKey: (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'ik_' + Date.now() + '_' + Math.random().toString(36).slice(2)
+    };
+
+    const action = camState.mode === 'CHECK_IN' ? ACTIONS.checkIn : ACTIONS.checkOut;
+    const data = await api(action, payload);
+
+    toast(camState.mode === 'CHECK_IN'
+      ? `✅ Absen masuk tercatat pukul ${data.checkInTime}`
+      : `✅ Absen pulang tercatat pukul ${data.checkOutTime}`);
+
+    closeCamera();
+    loadTodayAttendance();
+    loadMonthlyStats();
+  } catch (err) {
+    if (isAuthError(err)) { closeCamera(); return; }
+
+    const needReason =
+      err.code === 'REASON_REQUIRED' ||
+      (err.code === 'VALIDATION' && /alasan/i.test(err.message || ''));
+
+    if (needReason) {
+      $('reason-info').textContent = err.message;
+      $('reason-wrap').classList.remove('hidden');
+      showCamError('Isi alasan dulu, lalu kirim lagi. Foto tidak perlu diulang.');
+    } else {
+      showCamError(err.message || 'Gagal absen.');
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Kirim Absen';
+  }
+});
+
+/* ================= START ================= */
+async function init() {
+  startBanner(); // banner di layar login
+
   const token = localStorage.getItem('token');
-  const user = JSON.parse(localStorage.getItem('user'));
-  if (token && user) {
+  const savedUser = localStorage.getItem('user');
+
+  if (token && savedUser) {
     state.token = token;
-    state.user = user;
     try {
-      const me = await api('me');
-      state.user = me;
+      state.user = JSON.parse(savedUser);
+    } catch (e) {
+      clearSession();
+      showScreen('screen-login');
+      return;
+    }
+    try {
+      const me = await api(ACTIONS.me);
+      state.user = Object.assign({}, state.user, me);
       initHome();
       showScreen('screen-home');
-    } catch(e) {
-      localStorage.clear();
-      showScreen('screen-login');
+      return;
+    } catch (e) {
+      clearSession();
     }
-  } else {
-    showScreen('screen-login');
   }
-})();
+
+  showScreen('screen-login');
+}
+
+document.addEventListener('DOMContentLoaded', init);
