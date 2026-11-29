@@ -94,6 +94,20 @@ function fmtDateID(iso) {
   const B = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   return pad2(d.getDate()) + ' ' + B[d.getMonth()] + ' ' + d.getFullYear();
 }
+function fmtTimeOnly(v) {
+  if (!v) return '--:--';
+  if (v instanceof Date) {
+    if (isNaN(v.getTime())) return '--:--';
+    return pad2(v.getHours()) + ':' + pad2(v.getMinutes());
+  }
+  const s = String(v).trim();
+  if (!s) return '--:--';
+  let m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (m) return pad2(m[1]) + ':' + m[2];
+  m = s.match(/\b(\d{1,2}):(\d{2})\b/);
+  if (m) return pad2(m[1]) + ':' + m[2];
+  return s;
+}
 
 function fmtMonthID(year, month) {
   const B = ['Januari','Februari','Maret','April','Mei','Juni','Juli',
@@ -394,9 +408,9 @@ async function loadTodayAttendance() {
     const data = await api(ACTIONS.today, { employeeId: state.user.employeeId, date: todayStr() });
     const hasIn = !!(data && data.checkInTime);
     const hasOut = !!(data && data.checkOutTime);
-    $('strip-in').textContent = hasIn ? data.checkInTime : '--:--';
+    $('strip-in').textContent = hasIn ? fmtTimeOnly(data.checkInTime) : '--:--';
     $('strip-in-meta').textContent = hasIn ? (data.checkInBranchName || '') : '';
-    $('strip-out').textContent = hasOut ? data.checkOutTime : '--:--';
+    $('strip-out').textContent = hasOut ? fmtTimeOnly(data.checkOutTime) : '--:--';
     $('strip-out-meta').textContent =
       hasIn && data.lateMinutes > 0 ? 'Telat ' + data.lateMinutes + ' mnt' : '';
     btnMasuk.disabled = hasIn;
@@ -757,28 +771,21 @@ async function loadRekap() {
       return;
     }
 
-    const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+    const getTgl = x => x.attendanceDate || x.date || '';
+    const getStatus = x => x.attendanceStatus || x.status || '';
+    const sorted = [...items].sort((a, b) => getTgl(b).localeCompare(getTgl(a)));
 
     container.innerHTML = sorted.map(r => {
+      const st = getStatus(r);
       let badge = '';
-      if (r.status === 'LATE') {
+      if (st === 'LATE') {
         badge = '<span class="history-badge warn">Telat ' + r.lateMinutes + 'm</span>';
-      } else if (r.status === 'EARLY_LEAVE') {
+      } else if (st === 'EARLY_LEAVE') {
         badge = '<span class="history-badge danger">Pulang Awal</span>';
-      } else if (r.status === 'LATE_AND_EARLY_LEAVE') {
+      } else if (st === 'LATE_AND_EARLY_LEAVE') {
         badge = '<span class="history-badge danger">Telat &amp; Pulang Awal</span>';
       } else {
         badge = '<span class="history-badge ok">Hadir</span>';
-      }
-
-      const photos = [];
-      if (r.checkInPhotoFileId) {
-        photos.push('<button class="history-photo-btn in" data-fileid="' +
-          esc(r.checkInPhotoFileId) + '" title="Foto masuk">📷</button>');
-      }
-      if (r.checkOutPhotoFileId) {
-        photos.push('<button class="history-photo-btn out" data-fileid="' +
-          esc(r.checkOutPhotoFileId) + '" title="Foto pulang">📷</button>');
       }
 
       const reasons = [];
@@ -787,20 +794,22 @@ async function loadRekap() {
 
       return '<div class="history-item">' +
         '<div class="history-head">' +
-        '<span class="history-date">' + fmtDateID(r.date) + '</span>' +
+        '<span class="history-date">' + fmtDateID(getTgl(r)) + '</span>' +
         badge + '</div>' +
         '<div class="history-row">' +
         '<span class="history-label">Masuk</span>' +
-        '<span class="history-time">' + (r.checkInTime || '--:--') + '</span>' +
+        '<span class="history-time">' + fmtTimeOnly(r.checkInTime) + '</span>' +
         '<span class="history-photos">' +
         (r.checkInPhotoFileId ? '<button class="history-photo-btn in" data-fileid="' +
-          esc(r.checkInPhotoFileId) + '">📷</button>' : '') +
-        (r.checkOutPhotoFileId ? '<button class="history-photo-btn out" data-fileid="' +
-          esc(r.checkOutPhotoFileId) + '">📷</button>' : '') +
+          esc(r.checkInPhotoFileId) + '" title="Foto masuk">📷</button>' : '') +
         '</span></div>' +
         '<div class="history-row">' +
         '<span class="history-label">Pulang</span>' +
-        '<span class="history-time">' + (r.checkOutTime || '--') + '</span></div>' +
+        '<span class="history-time">' + fmtTimeOnly(r.checkOutTime) + '</span>' +
+        '<span class="history-photos">' +
+        (r.checkOutPhotoFileId ? '<button class="history-photo-btn out" data-fileid="' +
+          esc(r.checkOutPhotoFileId) + '" title="Foto pulang">📷</button>' : '') +
+        '</span></div>' +
         (reasons.length ? '<p class="history-reason">' + reasons.join('<br>') + '</p>' : '') +
         '</div>';
     }).join('');
