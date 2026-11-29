@@ -703,8 +703,6 @@ async function loadRiwayat() {
   }
 }
 
-$('riwayat-close').addEventListener('click', () => showScreen('screen-izin'));
-
 /* ================= REKAP ================= */
 function openRekapPage() {
   const now = new Date();
