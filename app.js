@@ -21,7 +21,7 @@ const ACTIONS = {
   createPerm:            'createPermissionRequest',
   createLeave:           'createLeaveRequest',
   leaveBalance:          'getLeaveBalance',
-  photo:                 'getPhotoForViewer',
+  photo:                 'getPhoto',
   changePassword:        'changePassword'
 };
 
