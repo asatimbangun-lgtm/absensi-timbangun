@@ -141,8 +141,8 @@ async function loadMonitor() {
 
   try {
     const data = await api('getDailyAttendance', { date });
-    const items = (data && (data.items || data.records)) ||
-                  (Array.isArray(data) ? data : []);
+    const items = (data && (data.result || data.items || data.records)) ||
+              (Array.isArray(data) ? data : []);
 
     if (!items.length) {
       container.className = 'empty-state';
