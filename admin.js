@@ -1,5 +1,4 @@
-/* Admin Panel — Fase 1: Kerangka + Monitor Harian */
-
+/* Admin Panel — Fase 1: Monitor Harian */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyiopiu30K0YvWCoYBwYyb7RuK3F27Tczg9LmWwv9pJu2Q2naywG3t2XCqsM9P7tOMP/exec';
 
 const state = { user: null, token: null };
@@ -80,7 +79,7 @@ async function init() {
 
     const allowed = ['SUPERADMIN', 'CEO', 'ADMIN'];
     if (allowed.indexOf(me.systemRole) === -1) {
-      alert('Akses ditolak. Halaman ini hanya untuk admin.');
+      alert('Akses ditolak.');
       location.href = 'index.html';
       return;
     }
@@ -88,10 +87,10 @@ async function init() {
     $('admin-user-name').textContent = me.employeeName || me.username || '—';
     $('admin-user-role').textContent = me.systemRole;
 
-    // CEO = read-only — sembunyikan tab yang butuh aksi tulis
+    // CEO: sembunyikan tab CRUD
     if (me.systemRole === 'CEO') {
       ['branches', 'employees', 'positions', 'holidays'].forEach(t => {
-        const btn = document.querySelector('[data-tab="' + t + '"]');
+        const btn = document.querySelector(`[data-tab="${t}"]`);
         if (btn) btn.style.display = 'none';
       });
     }
@@ -136,11 +135,10 @@ async function loadMonitor() {
   const date = $('monitor-date').value;
   if (!date) return;
   const container = $('monitor-content');
-  container.className = 'empty-state';
-  container.textContent = 'Memuat...';
+  container.className = 'loading-spinner';
+  container.textContent = 'Memuat data...';
 
   try {
-    // Panggil dua endpoint paralel: absensi hari itu + daftar semua user
     const [attData, usersData] = await Promise.all([
       api('getDailyAttendance', { date }),
       api('listUsers', { pageSize: 200 })
@@ -154,19 +152,12 @@ async function loadMonitor() {
       (usersData && (usersData.items || usersData.users)) ||
       (Array.isArray(usersData) ? usersData : []);
 
-    // Hanya karyawan aktif yang WAJIB absen (attendanceRequired: true)
-    const eligible = allUsers.filter(function (u) {
-      return u && u.accountStatus === 'ACTIVE' && u.attendanceRequired === true;
-    });
+    const eligible = allUsers.filter(u => u && u.accountStatus === 'ACTIVE' && u.attendanceRequired === true);
 
-    // Peta absensi berdasarkan employeeId
     const attByEmpId = {};
-    attendance.forEach(function (a) {
-      if (a && a.employeeId) attByEmpId[a.employeeId] = a;
-    });
+    attendance.forEach(a => { if (a && a.employeeId) attByEmpId[a.employeeId] = a; });
 
-    // Gabungkan: iterasi karyawan eligible, tarik absensinya (atau kosong)
-    const merged = eligible.map(function (u) {
+    const merged = eligible.map(u => {
       const a = attByEmpId[u.employeeId] || {};
       return {
         employeeId: u.employeeId,
@@ -189,9 +180,9 @@ async function loadMonitor() {
     }
 
     container.className = '';
-    container.innerHTML = renderMonitorTable(merged);
-    container.querySelectorAll('[data-fileid]').forEach(function (btn) {
-      btn.addEventListener('click', function () { showPhoto(btn.dataset.fileid); });
+    container.innerHTML = renderMonitorCards(merged);
+    container.querySelectorAll('[data-fileid]').forEach(btn => {
+      btn.addEventListener('click', () => showPhoto(btn.dataset.fileid));
     });
   } catch (e) {
     if (isAuthError(e)) {
@@ -208,45 +199,43 @@ async function loadMonitor() {
   }
 }
 
-function renderMonitorTable(items) {
-  const rows = items.map(r => {
-    const name = r.employeeName || r.employeeNameSnapshot || '—';
-    const branch = r.checkInBranchName || r.checkOutBranchName || '—';
+function renderMonitorCards(items) {
+  const cards = items.map(r => {
+    const name = r.employeeName || '—';
+    const branch = r.branchName || '';
     const inTime = fmtTimeOnly(r.checkInTime);
     const outTime = fmtTimeOnly(r.checkOutTime);
-    const status = r.attendanceStatus || r.status || '';
-    const badge = renderStatusBadge(status, r.lateMinutes, r.earlyLeaveMinutes);
-    const photos =
-      (r.checkInPhotoFileId
-        ? '<button class="photo-btn" data-fileid="' + esc(r.checkInPhotoFileId) + '">📷 Masuk</button>'
-        : '') +
-      (r.checkOutPhotoFileId
-        ? '<button class="photo-btn" data-fileid="' + esc(r.checkOutPhotoFileId) + '">📷 Pulang</button>'
-        : '');
-    return '<tr>' +
-      '<td>' + esc(name) + '</td>' +
-      '<td>' + esc(branch) + '</td>' +
-      '<td>' + inTime + '</td>' +
-      '<td>' + outTime + '</td>' +
-      '<td>' + badge + '</td>' +
-      '<td>' + (photos || '—') + '</td>' +
-      '</tr>';
-  }).join('');
+    const status = renderStatusBadge(r.attendanceStatus, r.lateMinutes, r.earlyLeaveMinutes);
 
-  return '<table class="data-table">' +
-    '<thead><tr>' +
-    '<th>Nama</th><th>Proyek</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Foto</th>' +
-    '</tr></thead>' +
-    '<tbody>' + rows + '</tbody>' +
-    '</table>';
+    let photos = '';
+    if (r.checkInPhotoFileId) {
+      photos += `<button class="photo-btn" data-fileid="${esc(r.checkInPhotoFileId)}">📷 Masuk</button>`;
+    }
+    if (r.checkOutPhotoFileId) {
+      photos += `<button class="photo-btn" data-fileid="${esc(r.checkOutPhotoFileId)}">📷 Pulang</button>`;
+    }
+
+    return `<div class="att-card">
+      <div class="att-card-head">
+        <span class="att-name">${esc(name)}</span>${status}
+      </div>
+      ${branch ? `<div class="att-branch">📍 ${esc(branch)}</div>` : ''}
+      <div class="att-times">
+        <div class="att-time"><span class="att-label">Masuk</span><span class="att-val">${inTime}</span></div>
+        <div class="att-time"><span class="att-label">Pulang</span><span class="att-val">${outTime}</span></div>
+      </div>
+      ${photos ? `<div class="att-photos">${photos}</div>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="att-list">${cards}</div>`;
 }
 
-ffunction renderStatusBadge(status, lateMin, earlyMin) {
+function renderStatusBadge(status, lateMin, earlyMin) {
   if (!status) {
     return '<span class="badge badge-neutral">Belum absen</span>';
   }
   if (status === 'LATE') {
-    return '<span class="badge badge-warn">Telat ' + (lateMin || 0) + 'm</span>';
+    return `<span class="badge badge-warn">Telat ${lateMin || 0}m</span>`;
   }
   if (status === 'EARLY_LEAVE') {
     return '<span class="badge badge-warn">Pulang Awal</span>';
@@ -257,18 +246,18 @@ ffunction renderStatusBadge(status, lateMin, earlyMin) {
   if (status === 'PRESENT' || status === 'ON_TIME') {
     return '<span class="badge badge-ok">Hadir</span>';
   }
-  return '<span class="badge badge-neutral">' + esc(status) + '</span>';
+  return `<span class="badge badge-neutral">${esc(status)}</span>`;
 }
-
 
 async function showPhoto(fileId) {
   try {
     const data = await api('getPhoto', { fileId });
     const uri = data.dataUri || ('data:image/jpeg;base64,' + (data.base64 || ''));
     const overlay = $('photo-overlay');
-    overlay.innerHTML = '<div class="photo-modal">' +
-      '<img src="' + uri + '" alt="Foto absensi">' +
-      '<button class="photo-close">Tutup</button></div>';
+    overlay.innerHTML = `<div class="photo-modal">
+      <img src="${uri}" alt="Foto absensi">
+      <button class="photo-close">Tutup</button>
+    </div>`;
     overlay.classList.add('show');
     overlay.querySelector('.photo-close').addEventListener('click', () => {
       overlay.classList.remove('show');
