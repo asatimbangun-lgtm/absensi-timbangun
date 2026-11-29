@@ -140,20 +140,58 @@ async function loadMonitor() {
   container.textContent = 'Memuat...';
 
   try {
-    const data = await api('getDailyAttendance', { date });
-    const items = (data && (data.result || data.items || data.records)) ||
-              (Array.isArray(data) ? data : []);
+    // Panggil dua endpoint paralel: absensi hari itu + daftar semua user
+    const [attData, usersData] = await Promise.all([
+      api('getDailyAttendance', { date }),
+      api('listUsers', { pageSize: 200 })
+    ]);
 
-    if (!items.length) {
+    const attendance =
+      (attData && (attData.result || attData.items || attData.records)) ||
+      (Array.isArray(attData) ? attData : []);
+
+    const allUsers =
+      (usersData && (usersData.items || usersData.users)) ||
+      (Array.isArray(usersData) ? usersData : []);
+
+    // Hanya karyawan aktif yang WAJIB absen (attendanceRequired: true)
+    const eligible = allUsers.filter(function (u) {
+      return u && u.accountStatus === 'ACTIVE' && u.attendanceRequired === true;
+    });
+
+    // Peta absensi berdasarkan employeeId
+    const attByEmpId = {};
+    attendance.forEach(function (a) {
+      if (a && a.employeeId) attByEmpId[a.employeeId] = a;
+    });
+
+    // Gabungkan: iterasi karyawan eligible, tarik absensinya (atau kosong)
+    const merged = eligible.map(function (u) {
+      const a = attByEmpId[u.employeeId] || {};
+      return {
+        employeeId: u.employeeId,
+        employeeName: u.employeeName || '—',
+        branchName: a.checkInBranchName || a.checkOutBranchName || '',
+        checkInTime: a.checkInTime,
+        checkOutTime: a.checkOutTime,
+        attendanceStatus: a.attendanceStatus || '',
+        lateMinutes: a.lateMinutes,
+        earlyLeaveMinutes: a.earlyLeaveMinutes,
+        checkInPhotoFileId: a.checkInPhotoFileId,
+        checkOutPhotoFileId: a.checkOutPhotoFileId
+      };
+    });
+
+    if (!merged.length) {
       container.className = 'empty-state';
-      container.textContent = 'Belum ada absensi di tanggal ' + date + '.';
+      container.textContent = 'Belum ada karyawan aktif yang wajib absen.';
       return;
     }
 
     container.className = '';
-    container.innerHTML = renderMonitorTable(items);
-    container.querySelectorAll('[data-fileid]').forEach(btn => {
-      btn.addEventListener('click', () => showPhoto(btn.dataset.fileid));
+    container.innerHTML = renderMonitorTable(merged);
+    container.querySelectorAll('[data-fileid]').forEach(function (btn) {
+      btn.addEventListener('click', function () { showPhoto(btn.dataset.fileid); });
     });
   } catch (e) {
     if (isAuthError(e)) {
@@ -162,9 +200,10 @@ async function loadMonitor() {
       return;
     }
     container.className = '';
-    container.innerHTML = '<div class="error-box"><strong>Gagal memuat:</strong> ' +
-      esc(e.message) + '<br><small>Kode: ' + esc(e.code || '-') +
-      '. Cek Console (F12) untuk detail.</small></div>';
+    container.innerHTML =
+      '<div class="error-box"><strong>Gagal memuat:</strong> ' +
+      esc(e.message) +
+      '<br><small>Kode: ' + esc(e.code || '-') + '</small></div>';
     console.error('loadMonitor error:', e);
   }
 }
@@ -202,7 +241,10 @@ function renderMonitorTable(items) {
     '</table>';
 }
 
-function renderStatusBadge(status, lateMin, earlyMin) {
+ffunction renderStatusBadge(status, lateMin, earlyMin) {
+  if (!status) {
+    return '<span class="badge badge-neutral">Belum absen</span>';
+  }
   if (status === 'LATE') {
     return '<span class="badge badge-warn">Telat ' + (lateMin || 0) + 'm</span>';
   }
@@ -215,11 +257,9 @@ function renderStatusBadge(status, lateMin, earlyMin) {
   if (status === 'PRESENT' || status === 'ON_TIME') {
     return '<span class="badge badge-ok">Hadir</span>';
   }
-  if (!status) {
-    return '<span class="badge badge-neutral">—</span>';
-  }
   return '<span class="badge badge-neutral">' + esc(status) + '</span>';
 }
+
 
 async function showPhoto(fileId) {
   try {
