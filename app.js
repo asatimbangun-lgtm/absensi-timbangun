@@ -582,7 +582,6 @@ function showIzinError(msg) {
 }
 
 function initIzinEvents() {
- function initIzinEvents() {
   $('izin-close').addEventListener('click', goHome);
   $('btn-riwayat-izin').addEventListener('click', openRiwayatPage);
   $('izin-jenis').addEventListener('change', onIzinJenisChange);
