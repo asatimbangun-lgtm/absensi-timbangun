@@ -16,9 +16,8 @@
     <img src="assets/logo.png" alt="Logo" class="login-logo" />
     <h1 class="login-title">ABSENSI TIM BANGUN</h1>
 
-    <!-- Banner di bawah judul -->
-    <div class="banner-slider" id="login-banner">
-      <div class="banner-track" id="login-banner-track">
+    <div class="banner-slider">
+      <div class="banner-track">
         <img src="assets/banner1.jpg" alt="Banner 1" class="banner-img" />
         <img src="assets/banner2.jpg" alt="Banner 2" class="banner-img" />
         <img src="assets/banner3.jpg" alt="Banner 3" class="banner-img" />
@@ -58,7 +57,187 @@
   <main id="dynamic-content" class="content"></main>
 </section>
 
-<!-- ================= MODAL KAMERA ABSEN ================= -->
+<!-- ================= IZIN / CUTI / SAKIT ================= -->
+<section id="screen-izin" class="screen hidden">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Izin / Cuti / Sakit</h1>
+      <p class="page-subtitle">Ajukan izin atau cuti</p>
+    </div>
+    <button class="page-close" id="izin-close" aria-label="Tutup">✕</button>
+  </header>
+
+  <div class="page-content">
+
+    <button class="btn-outline-history" id="btn-riwayat-izin" type="button">
+      <span>🕐</span> Lihat Semua Riwayat Izin
+    </button>
+
+    <div class="card izin-card">
+      <h2 class="card-title">Data Izin</h2>
+
+      <div class="form-outlined">
+        <label for="izin-jenis">Jenis</label>
+        <select id="izin-jenis">
+          <option value="">Pilih jenis</option>
+          <option value="SAKIT">Sakit</option>
+          <option value="IZIN">Izin</option>
+          <option value="CUTI">Cuti</option>
+        </select>
+      </div>
+      <p class="helper-text" id="izin-helper"></p>
+
+      <div class="form-outlined">
+        <label for="izin-start">Tanggal mulai (YYYY-MM-DD)</label>
+        <input type="date" id="izin-start" />
+      </div>
+
+      <div class="form-outlined">
+        <label for="izin-end">Tanggal akhir (YYYY-MM-DD)</label>
+        <input type="date" id="izin-end" />
+      </div>
+
+      <p class="total-days" id="izin-total">Total: 0 hari</p>
+      <p class="balance-info hidden" id="izin-balance-info"></p>
+
+      <div class="form-outlined">
+        <label for="izin-reason">Alasan (min 5 karakter)</label>
+        <textarea id="izin-reason" rows="4" placeholder="Tulis alasan pengajuan"></textarea>
+      </div>
+
+      <div class="attach-row">
+        <span class="attach-label" id="izin-attach-label">📷 Foto lampiran (opsional)</span>
+        <button class="btn-outline-small" id="izin-attach-btn" type="button">Ambil</button>
+      </div>
+      <div id="izin-attach-preview" class="attach-preview hidden"></div>
+    </div>
+
+    <div id="izin-error" class="msg msg-error hidden"></div>
+
+    <button class="btn btn-primary btn-block" id="izin-submit" type="button">KIRIM PENGAJUAN</button>
+  </div>
+</section>
+
+<!-- ================= RIWAYAT IZIN ================= -->
+<section id="screen-izin-riwayat" class="screen hidden">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Riwayat Izin</h1>
+      <p class="page-subtitle">Semua pengajuan Anda</p>
+    </div>
+    <button class="page-close" id="riwayat-close" aria-label="Tutup">✕</button>
+  </header>
+  <div class="page-content" id="riwayat-list"></div>
+</section>
+
+<!-- ================= REKAP ================= -->
+<section id="screen-rekap" class="screen hidden">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Rekap Bulanan</h1>
+      <p class="page-subtitle" id="rekap-month-label">-</p>
+    </div>
+    <button class="page-close" id="rekap-close" aria-label="Tutup">✕</button>
+  </header>
+
+  <div class="page-content">
+
+    <div class="month-nav">
+      <button class="btn-month-prev" id="rekap-prev" type="button">
+        ◀ <span id="rekap-prev-label">Oktober</span>
+      </button>
+      <button class="btn-month-next" id="rekap-next" type="button">
+        <span id="rekap-next-label">Desember</span> ▶
+      </button>
+    </div>
+
+    <div class="rekap-cards">
+      <div class="rekap-card hadir">
+        <div class="lbl">Hadir</div>
+        <div class="val" id="rekap-hadir">0</div>
+      </div>
+      <div class="rekap-card telat">
+        <div class="lbl">Telat</div>
+        <div class="val" id="rekap-telat">0</div>
+      </div>
+      <div class="rekap-card lembur">
+        <div class="lbl">Lembur</div>
+        <div class="val" id="rekap-lembur">0j00m</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Riwayat Absensi</h2>
+    <div id="rekap-list"></div>
+  </div>
+</section>
+
+<!-- ================= PROFIL ================= -->
+<section id="screen-profil" class="screen hidden">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Profil Saya</h1>
+      <p class="page-subtitle">Data Akun</p>
+    </div>
+    <button class="page-close" id="profil-close" aria-label="Tutup">✕</button>
+  </header>
+
+  <div class="page-content">
+
+    <div class="card profile-hero">
+      <div class="avatar-circle">👤</div>
+      <h2 class="profile-name" id="profil-nama">-</h2>
+      <p class="profile-role" id="profil-jabatan">-</p>
+    </div>
+
+    <div class="card profile-info">
+      <div class="info-row"><span>ID Karyawan</span><strong id="profil-id">-</strong></div>
+      <div class="info-row"><span>Username</span><strong id="profil-username">-</strong></div>
+      <div class="info-row"><span>Jabatan</span><strong id="profil-jabatan-2">-</strong></div>
+      <div class="info-row"><span>Peran</span><strong id="profil-peran">-</strong></div>
+    </div>
+
+    <div class="card profile-projects">
+      <h3 class="card-title">Proyek Saya</h3>
+      <div id="profil-proyek-list"></div>
+    </div>
+
+    <button class="card card-action" id="profil-ganti-pw" type="button">
+      <span class="ic">🔒</span>
+      <span class="txt">Ganti Kata Sandi</span>
+      <span class="chev">›</span>
+    </button>
+
+    <button class="card card-action card-danger" id="profil-logout" type="button">
+      <span class="ic">🚪</span>
+      <span class="txt">KELUAR</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= MODAL GANTI PASSWORD ================= -->
+<div id="pw-modal" class="camera-modal hidden">
+  <div class="camera-box" style="max-width:400px;">
+    <div class="camera-header">
+      <span>Ganti Kata Sandi</span>
+      <button class="camera-close" id="pw-close" type="button">✕</button>
+    </div>
+    <div style="padding:16px;">
+      <label class="pw-label">Password Lama</label>
+      <input type="password" id="pw-lama" class="pw-input" autocomplete="current-password" />
+
+      <label class="pw-label">Password Baru (min 8 karakter)</label>
+      <input type="password" id="pw-baru" class="pw-input" autocomplete="new-password" />
+
+      <label class="pw-label">Konfirmasi Password Baru</label>
+      <input type="password" id="pw-konfirmasi" class="pw-input" autocomplete="new-password" />
+
+      <div id="pw-error" class="msg msg-error hidden" style="margin-top:12px;background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.3);"></div>
+      <button class="btn btn-primary" id="pw-submit" style="margin-top:12px;" type="button">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL KAMERA (absen + lampiran) ================= -->
 <div id="camera-modal" class="camera-modal hidden">
   <div class="camera-box">
     <div class="camera-header">
@@ -90,6 +269,15 @@
 
     <div id="branch-info" class="branch-info hidden"></div>
   </div>
+</div>
+
+<!-- ================= LAMPIRAN IZIN ================= -->
+<input type="file" id="izin-attach-input" accept="image/*" style="display:none;" />
+
+<!-- ================= PHOTO VIEWER ================= -->
+<div id="photo-viewer" class="photo-viewer hidden">
+  <button class="photo-viewer-close" id="photo-viewer-close" type="button">✕</button>
+  <img id="photo-viewer-img" alt="Foto" />
 </div>
 
 <script src="app.js"></script>
