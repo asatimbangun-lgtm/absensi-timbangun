@@ -1,4 +1,8 @@
-/* ===================== RESET & DASAR ===================== */
+/* =========================================================
+   ABSENSI TIM BANGUN — style.css
+   ========================================================= */
+
+/* ===================== RESET & VARIABEL ===================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -18,9 +22,7 @@
   --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
-html, body {
-  height: 100%;
-}
+html, body { height: 100%; }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -32,6 +34,8 @@ body {
 }
 
 img { max-width: 100%; display: block; }
+button { font-family: inherit; }
+input, textarea, select { font-family: inherit; }
 
 /* ===================== SCREEN ===================== */
 .screen { display: none; min-height: 100vh; }
@@ -40,15 +44,12 @@ img { max-width: 100%; display: block; }
 
 /* ===================== LOGIN ===================== */
 #screen-login {
-  display: none;
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
   background: linear-gradient(160deg, #dbeafe 0%, #eef2f7 55%, #ffffff 100%);
 }
-#screen-login.active {
-  display: flex;
-}
+#screen-login.active { display: flex; }
 
 .card {
   background: #ffffff;
@@ -59,13 +60,10 @@ img { max-width: 100%; display: block; }
   max-width: 400px;
 }
 
-.login-card {
-  text-align: center;
-}
+.login-card { text-align: center; }
 
 .login-logo {
-  width: 88px;
-  height: 88px;
+  width: 88px; height: 88px;
   object-fit: contain;
   margin: 0 auto 14px;
 }
@@ -109,11 +107,8 @@ img { max-width: 100%; display: block; }
   display: block;
 }
 
-/* Form */
-.form-group {
-  text-align: left;
-  margin-bottom: 14px;
-}
+/* Form login */
+.form-group { text-align: left; margin-bottom: 14px; }
 
 .form-group label {
   display: block;
@@ -123,21 +118,18 @@ img { max-width: 100%; display: block; }
   color: var(--teks);
 }
 
-.form-group input,
-.form-group textarea {
+.form-group input {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--garis);
   border-radius: 12px;
   font-size: 0.9rem;
-  font-family: inherit;
   background: #ffffff;
   color: var(--teks);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.form-group input:focus,
-.form-group textarea:focus {
+.form-group input:focus {
   outline: none;
   border-color: var(--biru);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
@@ -173,7 +165,6 @@ img { max-width: 100%; display: block; }
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  font-family: inherit;
   transition: transform 0.15s, opacity 0.15s;
   width: 100%;
 }
@@ -186,13 +177,21 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
 }
 
-/* Pesan error */
+.btn-block {
+  width: 100%;
+  padding: 16px;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+/* Pesan */
 .msg {
   padding: 10px 12px;
   border-radius: 10px;
   font-size: 0.82rem;
   margin-bottom: 12px;
   text-align: left;
+  line-height: 1.4;
 }
 .msg-error {
   background: #fef2f2;
@@ -210,7 +209,7 @@ img { max-width: 100%; display: block; }
   text-align: center;
 }
 
-/* ===================== HEADER APLIKASI ===================== */
+/* ===================== HEADER APLIKASI (HOME) ===================== */
 .app-header {
   display: flex;
   align-items: center;
@@ -223,12 +222,7 @@ img { max-width: 100%; display: block; }
   z-index: 10;
 }
 
-.app-logo {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
+.app-logo { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
 
 .app-title {
   font-size: 0.82rem;
@@ -253,6 +247,57 @@ img { max-width: 100%; display: block; }
 .content {
   padding: 16px;
   padding-bottom: 32px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ===================== HEADER HALAMAN (Izin, Riwayat, Rekap, Profil) ===================== */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--garis);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.page-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--teks);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: 0.82rem;
+  color: var(--teks-muted);
+  margin: 2px 0 0;
+}
+
+.page-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  color: var(--teks);
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 8px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.page-close:hover { background: var(--bg-card); }
+.page-close:active { transform: scale(0.94); }
+
+.page-content {
+  padding: 16px 16px 40px;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 /* ===================== HOME KARYAWAN ===================== */
@@ -265,13 +310,9 @@ img { max-width: 100%; display: block; }
 .home-greeting {
   font-size: 0.98rem;
   font-weight: 600;
-  margin-bottom: 0;
   color: var(--teks);
 }
-.home-greeting span {
-  color: var(--biru);
-  font-weight: 700;
-}
+.home-greeting span { color: var(--biru); font-weight: 700; }
 
 .home-time {
   font-size: 2.4rem;
@@ -282,7 +323,7 @@ img { max-width: 100%; display: block; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Strip jam masuk/pulang */
+/* Strip masuk/pulang */
 .absensi-strip {
   display: flex;
   background: var(--bg-card);
@@ -298,9 +339,7 @@ img { max-width: 100%; display: block; }
   min-width: 0;
 }
 
-.absensi-cell + .absensi-cell {
-  border-left: 1px solid var(--garis);
-}
+.absensi-cell + .absensi-cell { border-left: 1px solid var(--garis); }
 
 .absensi-cell .label {
   font-size: 0.7rem;
@@ -348,7 +387,6 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  font-family: inherit;
   transition: transform 0.15s, opacity 0.15s;
 }
 .btn-absen:active { transform: scale(0.96); }
@@ -365,11 +403,11 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
 }
 
-/* Grid menu (Izin, Cuti, Profil) */
+/* Grid menu */
 .menu-grid {
   display: flex;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .menu-box {
@@ -394,6 +432,27 @@ img { max-width: 100%; display: block; }
   color: var(--teks);
 }
 
+/* Tombol lihat rekap & riwayat (outline) */
+.btn-outline-history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  color: var(--biru);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.btn-outline-history:hover { background: #dbeafe; }
+.btn-outline-history:active { transform: scale(0.98); }
+
 /* Statistik */
 .section-title {
   font-size: 0.9rem;
@@ -406,7 +465,7 @@ img { max-width: 100%; display: block; }
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .stat-card {
@@ -494,11 +553,8 @@ img { max-width: 100%; display: block; }
   object-fit: cover;
 }
 
-#camera-video.mirror {
-  transform: scaleX(-1);
-}
+#camera-video.mirror { transform: scaleX(-1); }
 
-/* Grid wajah */
 .camera-grid {
   position: absolute;
   inset: 0;
@@ -529,10 +585,8 @@ img { max-width: 100%; display: block; }
   pointer-events: none;
 }
 
-/* Kotak alasan */
-.reason-wrap {
-  padding: 12px 16px 0;
-}
+/* Kotak alasan absen */
+.reason-wrap { padding: 12px 16px 0; }
 
 .reason-wrap label {
   font-size: 0.78rem;
@@ -556,7 +610,6 @@ img { max-width: 100%; display: block; }
   color: #e2e8f0;
   padding: 10px;
   font-size: 0.82rem;
-  font-family: inherit;
   resize: none;
 }
 .reason-wrap textarea:focus {
@@ -591,7 +644,7 @@ img { max-width: 100%; display: block; }
   padding: 14px;
 }
 
-/* Info lokasi */
+/* Info lokasi absen */
 .branch-info {
   padding: 9px 16px;
   font-size: 0.72rem;
@@ -604,13 +657,551 @@ img { max-width: 100%; display: block; }
 .branch-info.ok { color: #4ade80; }
 .branch-info.warn { color: #fbbf24; }
 
-/* Error di modal kamera */
+/* Error dalam modal kamera */
 .camera-box .msg-error {
   margin: 0 16px 12px;
   background: rgba(239, 68, 68, 0.15);
   color: #fca5a5;
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
+
+/* ===================== FORM IZIN ===================== */
+.izin-card {
+  margin-bottom: 16px;
+  padding: 20px 18px;
+  max-width: none;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: var(--teks);
+}
+
+.form-outlined { position: relative; margin-bottom: 16px; }
+
+.form-outlined label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--teks-muted);
+  margin-bottom: 6px;
+}
+
+.form-outlined input,
+.form-outlined select,
+.form-outlined textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  background: #ffffff;
+  color: var(--teks);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-outlined input:focus,
+.form-outlined select:focus,
+.form-outlined textarea:focus {
+  outline: none;
+  border-color: var(--biru);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.form-outlined textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.form-outlined select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3e%3cpath fill='%2364748b' d='M6 9L2 5h8z'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+}
+
+.helper-text {
+  font-size: 0.75rem;
+  color: var(--teks-muted);
+  margin: -10px 0 12px;
+  line-height: 1.4;
+}
+
+.total-days {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--biru);
+  margin: 4px 0 12px;
+}
+
+.balance-info {
+  font-size: 0.78rem;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin: 4px 0 12px;
+  line-height: 1.4;
+}
+
+/* Lampiran */
+.attach-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--garis);
+  margin-top: 4px;
+}
+
+.attach-label {
+  font-size: 0.82rem;
+  color: var(--teks-muted);
+  line-height: 1.3;
+}
+.attach-label .req { color: var(--merah); font-weight: 700; }
+
+.btn-outline-small {
+  padding: 8px 18px;
+  border: 1px solid var(--biru);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--biru);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.btn-outline-small:hover { background: #eff6ff; }
+.btn-outline-small:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.attach-preview { margin-top: 10px; }
+.attach-preview img {
+  max-width: 120px;
+  max-height: 120px;
+  border-radius: 10px;
+  border: 1px solid var(--garis);
+}
+
+/* ===================== RIWAYAT IZIN ===================== */
+.riwayat-item {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.riwayat-item__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.riwayat-item__title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--teks);
+}
+
+.riwayat-item__date {
+  font-size: 0.78rem;
+  color: var(--teks-muted);
+  margin-top: 2px;
+}
+
+.riwayat-item__reason {
+  font-size: 0.8rem;
+  color: var(--teks);
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.riwayat-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: var(--biru);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.riwayat-photo-btn:active { transform: scale(0.96); }
+
+.badge-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-status.ok { background: #dcfce7; color: #166534; }
+.badge-status.pend { background: #fef3c7; color: #92400e; }
+.badge-status.rej { background: #fee2e2; color: #991b1b; }
+
+/* ===================== REKAP ===================== */
+.month-nav {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.btn-month-prev,
+.btn-month-next {
+  flex: 1;
+  padding: 12px 10px;
+  background: #ffffff;
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  color: var(--biru);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.btn-month-prev:hover,
+.btn-month-next:hover { background: #eff6ff; }
+.btn-month-prev:active,
+.btn-month-next:active { transform: scale(0.98); }
+.btn-month-prev[disabled],
+.btn-month-next[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+.rekap-cards {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.rekap-card {
+  flex: 1;
+  padding: 14px 12px;
+  border-radius: 14px;
+  text-align: left;
+  min-width: 0;
+}
+.rekap-card .lbl {
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.rekap-card .val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rekap-card.hadir { background: #d1fae5; color: #065f46; }
+.rekap-card.telat { background: #fef3c7; color: #92400e; }
+.rekap-card.lembur { background: #dbeafe; color: #1e40af; }
+
+.history-item {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.history-date {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--teks);
+}
+
+.history-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.history-badge.warn { background: #fef3c7; color: #92400e; }
+.history-badge.ok { background: #dcfce7; color: #166534; }
+.history-badge.danger { background: #fee2e2; color: #991b1b; }
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 0.85rem;
+}
+
+.history-label {
+  color: var(--teks-muted);
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.history-time {
+  font-weight: 600;
+  color: var(--teks);
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-photos { display: flex; gap: 6px; flex-shrink: 0; }
+
+.history-photo-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+}
+.history-photo-btn:active { transform: scale(0.92); }
+.history-photo-btn.in { background: #dbeafe; }
+.history-photo-btn.out { background: #ffedd5; }
+
+.history-reason {
+  font-size: 0.78rem;
+  color: var(--teks-muted);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--garis);
+  line-height: 1.4;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--teks-muted);
+  font-size: 0.85rem;
+  padding: 40px 20px;
+  line-height: 1.5;
+}
+.empty-state .ic {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+  display: block;
+  opacity: 0.6;
+}
+
+/* ===================== PROFIL ===================== */
+.profile-hero {
+  text-align: center;
+  padding: 28px 20px 20px;
+  margin-bottom: 16px;
+  max-width: none;
+}
+
+.avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  margin: 0 auto 14px;
+  color: #94a3b8;
+}
+
+.profile-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin: 0 0 2px;
+  color: var(--teks);
+}
+
+.profile-role {
+  font-size: 0.85rem;
+  color: var(--teks-muted);
+  margin: 0;
+}
+
+.profile-info {
+  padding: 8px 18px;
+  margin-bottom: 12px;
+  max-width: none;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--garis);
+  font-size: 0.88rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row span { color: var(--teks-muted); }
+.info-row strong {
+  color: var(--teks);
+  font-weight: 700;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-projects {
+  padding: 18px;
+  margin-bottom: 12px;
+  max-width: none;
+}
+.profile-projects .card-title { margin-bottom: 12px; }
+
+.project-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--garis);
+  font-size: 0.88rem;
+}
+.project-item:last-child { border-bottom: none; }
+
+.project-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--biru);
+  flex-shrink: 0;
+}
+
+.project-name {
+  flex: 1;
+  color: var(--teks);
+  font-weight: 600;
+}
+
+.project-primary-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  white-space: nowrap;
+}
+
+.card-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  border: none;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--teks);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s, background 0.15s;
+  max-width: none;
+}
+.card-action:hover { background: var(--bg-soft); }
+.card-action:active { transform: scale(0.98); }
+.card-action .ic { font-size: 1.1rem; }
+.card-action .txt { flex: 1; }
+.card-action .chev { color: var(--teks-soft); font-size: 1.2rem; }
+
+.card-danger {
+  color: var(--merah);
+  justify-content: center;
+  font-weight: 700;
+}
+.card-danger .ic { font-size: 1rem; }
+
+/* ===================== MODAL GANTI PASSWORD ===================== */
+.pw-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin: 12px 0 6px;
+}
+.pw-label:first-child { margin-top: 0; }
+
+.pw-input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  transition: border-color 0.15s;
+}
+.pw-input:focus {
+  outline: none;
+  border-color: var(--biru);
+}
+
+/* ===================== PHOTO VIEWER ===================== */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(0, 0, 0, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.photo-viewer img {
+  max-width: 100%;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.photo-viewer-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-viewer-close:active { transform: scale(0.92); }
 
 /* ===================== RESPONSIF ===================== */
 @media (max-width: 380px) {
@@ -619,8 +1210,8 @@ img { max-width: 100%; display: block; }
   .menu-box .txt { font-size: 0.74rem; }
   .stat-card .num { font-size: 1.2rem; }
   .btn-absen { font-size: 0.86rem; padding: 16px 6px; }
-}
-
-@media (min-width: 768px) {
-  .content { max-width: 480px; margin: 0 auto; }
+  .page-title { font-size: 1.15rem; }
+  .rekap-card .val { font-size: 1.25rem; }
+  .rekap-card .lbl { font-size: 0.7rem; }
+  .history-label { width: 50px; }
 }
