@@ -230,12 +230,19 @@ async function onLoginForm(e) {
   btn.textContent = '⏳ Masuk...';
   $('login-error').classList.add('hidden');
 
-  try {
+ try {
     const data = await api(ACTIONS.login, { username, password });
     state.token = data.token;
     state.user = data;
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data));
+     
+    // Redirect admin/CEO ke admin panel
+    const role = data.systemRole;  // langsung dari data
+    if (role === 'SUPERADMIN' || role === 'CEO' || role === 'ADMIN') {
+        location.href = 'admin.html';
+        return;
+    }
     initHome();
     showScreen('screen-home');
   } catch (err) {
