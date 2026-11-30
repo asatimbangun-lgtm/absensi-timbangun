@@ -6,257 +6,154 @@
 <title>Admin — Absen Tim Bangun</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, sans-serif;
-    background: #f0f4f8; color: #0f172a; min-height: 100vh;
-    padding-bottom: 40px;
-  }
-  .admin-header {
-    background: #1e3a5f; color: #fff; padding: 12px 16px;
-    display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 0; z-index: 100;
-  }
-  .admin-brand { font-weight: 700; font-size: 15px; letter-spacing: 0.3px; }
-  .admin-user { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-  .admin-user-name { display: none; }
-  @media (min-width: 480px) { .admin-user-name { display: inline; } }
-  .role-badge {
-    background: #60a5fa; padding: 3px 10px; border-radius: 12px;
-    font-size: 10px; font-weight: 700; text-transform: uppercase;
-  }
-  .btn-logout {
-    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
-    color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer;
-    font-size: 12px; font-weight: 600; white-space: nowrap;
-  }
-  .btn-logout:active { background: rgba(255,255,255,0.3); }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#f0f4f8; color:#0f172a; min-height:100vh; padding-bottom:40px; }
+  .admin-header { background:#1e3a5f; color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
+  .admin-brand { font-weight:700; font-size:15px; letter-spacing:.3px; }
+  .admin-user { display:flex; align-items:center; gap:10px; font-size:13px; }
+  .admin-user-name { display:none; }
+  @media (min-width:480px){ .admin-user-name{display:inline;} }
+  .role-badge { background:#60a5fa; padding:3px 10px; border-radius:12px; font-size:10px; font-weight:700; text-transform:uppercase; }
+  .btn-logout { background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.3); color:#fff; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; white-space:nowrap; }
+  .btn-logout:active { background:rgba(255,255,255,.3); }
 
-  .admin-tabs {
-    display: flex; gap: 4px; background: #fff;
-    padding: 8px 12px; overflow-x: auto; border-bottom: 1px solid #e2e8f0;
-    position: sticky; top: 57px; z-index: 99;
-    -webkit-overflow-scrolling: touch;
-  }
-  .admin-tabs::-webkit-scrollbar { display: none; }
-  .admin-tab {
-    padding: 8px 14px; border: none; background: transparent;
-    font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer;
-    border-radius: 6px; white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .admin-tab:active { background: #e2e8f0; }
-  .admin-tab.active { background: #1e3a5f; color: #fff; }
+  .admin-tabs { display:flex; gap:4px; background:#fff; padding:8px 12px; overflow-x:auto; border-bottom:1px solid #e2e8f0; position:sticky; top:57px; z-index:99; -webkit-overflow-scrolling:touch; }
+  .admin-tabs::-webkit-scrollbar{display:none;}
+  .admin-tab { padding:8px 14px; border:none; background:transparent; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; border-radius:6px; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+  .admin-tab:active{background:#e2e8f0;}
+  .admin-tab.active{background:#1e3a5f;color:#fff;}
 
-  .admin-main { padding: 12px; max-width: 1200px; margin: 0 auto; }
-  .admin-section { display: none; }
-  .admin-section.active { display: block; }
+  .admin-main { padding:12px; max-width:1200px; margin:0 auto; }
+  .admin-section{display:none;}
+  .admin-section.active{display:block;}
 
-  /* Greeting card */
-  .greeting-card {
-    background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
-    color: #fff; padding: 18px 20px; border-radius: 16px;
-    margin-bottom: 14px; box-shadow: 0 2px 8px rgba(30,58,95,0.2);
-  }
-  .greeting-sub { font-size: 12px; opacity: 0.85; margin-bottom: 4px; }
-  .greeting-title { font-size: 13px; opacity: 0.9; }
-  .greeting-name { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .greeting-card { background:linear-gradient(135deg,#1e3a5f 0%,#2c5282 100%); color:#fff; padding:18px 20px; border-radius:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(30,58,95,.2); }
+  .greeting-sub{font-size:12px;opacity:.85;margin-bottom:4px;}
+  .greeting-title{font-size:13px;opacity:.9;}
+  .greeting-name{font-size:22px;font-weight:700;margin-top:2px;}
 
-  /* Stats grid */
-  .stats-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    margin-bottom: 14px;
-  }
-  .stat-card {
-    background: #fff; padding: 14px 16px; border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    display: flex; flex-direction: column; gap: 4px;
-    border-left: 4px solid #1e3a5f;
-  }
-  .stat-card.green { border-left-color: #10b981; }
-  .stat-card.red { border-left-color: #ef4444; }
-  .stat-card.orange { border-left-color: #f59e0b; }
-  .stat-label {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
-    color: #64748b; font-weight: 700;
-  }
-  .stat-value {
-    font-size: 26px; font-weight: 800; color: #0f172a;
-    line-height: 1.1; font-variant-numeric: tabular-nums;
-  }
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .stat-card{background:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:4px;border-left:4px solid #1e3a5f;}
+  .stat-card.green{border-left-color:#10b981;}
+  .stat-card.red{border-left-color:#ef4444;}
+  .stat-card.orange{border-left-color:#f59e0b;}
+  .stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;font-weight:700;}
+  .stat-value{font-size:26px;font-weight:800;color:#0f172a;line-height:1.1;font-variant-numeric:tabular-nums;}
 
-  .section-title {
-    font-size: 14px; font-weight: 700; color: #1e3a5f;
-    margin: 18px 0 10px;
-    display: flex; justify-content: space-between; align-items: baseline;
-  }
-  .section-title small {
-    font-size: 11px; color: #94a3b8; font-weight: 600;
-  }
+  .section-title{font-size:14px;font-weight:700;color:#1e3a5f;margin:18px 0 10px;display:flex;justify-content:space-between;align-items:baseline;}
+  .section-title small{font-size:11px;color:#94a3b8;font-weight:600;}
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;}
+  .section-head h2{margin:0;font-size:17px;color:#1e3a5f;}
+  .filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .filter-row label{font-size:12px;font-weight:600;color:#334155;white-space:nowrap;}
+  .filter-row input[type="date"],.filter-row input[type="text"],.filter-row input[type="number"],.filter-row select{padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;background:#fff;}
+  .btn-primary{padding:6px 14px;border:none;border-radius:6px;background:#1e3a5f;color:#fff;font-weight:600;font-size:13px;cursor:pointer;}
+  .btn-primary:active{background:#2c5282;}
+  .btn-green{padding:6px 14px;border:none;border-radius:6px;background:#10b981;color:#fff;font-weight:700;font-size:12px;cursor:pointer;}
+  .btn-green:active{background:#059669;}
+  .btn-red{padding:6px 14px;border:none;border-radius:6px;background:#ef4444;color:#fff;font-weight:700;font-size:12px;cursor:pointer;}
+  .btn-red:active{background:#dc2626;}
+  .btn-ghost{padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#334155;font-weight:600;font-size:12px;cursor:pointer;}
+  .btn-ghost:active{background:#e2e8f0;}
+  .btn-danger-ghost{padding:6px 12px;border:1px solid #fecaca;border-radius:6px;background:#fff;color:#b91c1c;font-weight:600;font-size:12px;cursor:pointer;}
+  .btn-sm{padding:4px 10px;font-size:11px;}
 
-  .section-head {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px; flex-wrap: wrap; gap: 10px;
-  }
-  .section-head h2 { margin: 0; font-size: 17px; color: #1e3a5f; }
-  .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .filter-row label { font-size: 12px; font-weight: 600; color: #334155; white-space: nowrap; }
-  .filter-row input[type="date"],
-  .filter-row select {
-    padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
-    font-size: 13px; font-family: inherit; background: #fff;
-  }
-  .btn-primary {
-    padding: 6px 14px; border: none; border-radius: 6px;
-    background: #1e3a5f; color: #fff; font-weight: 600; font-size: 13px;
-    cursor: pointer;
-  }
-  .btn-primary:active { background: #2c5282; }
+  .loading-spinner{text-align:center;padding:40px;color:#64748b;font-size:14px;}
+  .loading-spinner::before{content:'';display:inline-block;width:22px;height:22px;border:3px solid #cbd5e1;border-top-color:#1e3a5f;border-radius:50%;margin-right:10px;vertical-align:middle;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
 
-  .loading-spinner {
-    text-align: center; padding: 40px; color: #64748b; font-size: 14px;
-  }
-  .loading-spinner::before {
-    content: ''; display: inline-block; width: 22px; height: 22px;
-    border: 3px solid #cbd5e1; border-top-color: #1e3a5f;
-    border-radius: 50%; margin-right: 10px; vertical-align: middle;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .att-list{display:flex;flex-direction:column;gap:8px;}
+  .att-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .att-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;}
+  .att-name{font-weight:700;font-size:15px;color:#0f172a;}
+  .att-branch{font-size:12px;color:#64748b;margin-bottom:8px;}
+  .att-times{display:flex;gap:24px;margin-bottom:8px;flex-wrap:wrap;}
+  .att-time{display:flex;flex-direction:column;}
+  .att-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;font-weight:700;}
+  .att-val{font-size:15px;font-weight:700;color:#1e3a5f;font-variant-numeric:tabular-nums;}
+  .att-photos{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;}
+  .photo-btn{padding:5px 10px;font-size:11px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;cursor:pointer;font-weight:600;}
+  .photo-btn:active{background:#e2e8f0;}
 
-  /* Attendance cards */
-  .att-list { display: flex; flex-direction: column; gap: 8px; }
-  .att-card {
-    background: #fff; border-radius: 12px; padding: 12px 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  }
-  .att-card-head {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 10px; margin-bottom: 4px;
-  }
-  .att-name { font-weight: 700; font-size: 15px; color: #0f172a; }
-  .att-branch { font-size: 12px; color: #64748b; margin-bottom: 8px; }
-  .att-times { display: flex; gap: 24px; margin-bottom: 8px; }
-  .att-time { display: flex; flex-direction: column; }
-  .att-label {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
-    color: #94a3b8; font-weight: 700;
-  }
-  .att-val {
-    font-size: 15px; font-weight: 700; color: #1e3a5f;
-    font-variant-numeric: tabular-nums;
-  }
-  .att-photos { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-  .photo-btn {
-    padding: 5px 10px; font-size: 11px; border: 1px solid #cbd5e1;
-    background: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600;
-  }
-  .photo-btn:active { background: #e2e8f0; }
+  .badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+  .badge-ok{background:#dcfce7;color:#166534;}
+  .badge-warn{background:#fef3c7;color:#92400e;}
+  .badge-neutral{background:#e2e8f0;color:#475569;}
+  .badge-red{background:#fee2e2;color:#991b1b;}
+  .badge-blue{background:#dbeafe;color:#1d4ed8;}
 
-  .badge {
-    display: inline-block; padding: 3px 8px; border-radius: 10px;
-    font-size: 10px; font-weight: 700;
-  }
-  .badge-ok { background: #dcfce7; color: #166534; }
-  .badge-warn { background: #fef3c7; color: #92400e; }
-  .badge-neutral { background: #e2e8f0; color: #475569; }
+  /* Kartu approval (gabungan) */
+  .ap-list{display:flex;flex-direction:column;gap:10px;}
+  .ap-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:4px solid #cbd5e1;}
+  .ap-card.pending{border-left-color:#f59e0b;}
+  .ap-card.approved{border-left-color:#10b981;}
+  .ap-card.rejected{border-left-color:#ef4444;}
+  .ap-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap;}
+  .ap-name{font-weight:700;font-size:15px;color:#0f172a;}
+  .ap-date{font-size:12px;color:#64748b;margin-bottom:8px;}
+  .ap-times{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:8px;}
+  .ap-time{display:flex;flex-direction:column;}
+  .ap-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8;font-weight:700;}
+  .ap-val{font-size:14px;font-weight:700;color:#1e3a5f;font-variant-numeric:tabular-nums;}
+  .ap-min{color:#d97706;}
+  .ap-reason{font-size:12px;color:#334155;background:#f8fafc;border-radius:6px;padding:8px 10px;margin-bottom:8px;border-left:3px solid #cbd5e1;}
+  .ap-actions{display:flex;gap:8px;margin-top:6px;}
+  .ap-decided{font-size:12px;color:#64748b;margin-top:6px;padding-top:8px;border-top:1px dashed #e2e8f0;}
 
-  /* ============ KARTU LEMBUR ============ */
-  .ot-list { display: flex; flex-direction: column; gap: 10px; }
-  .ot-card {
-    background: #fff; border-radius: 12px; padding: 12px 14px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    border-left: 4px solid #cbd5e1;
-  }
-  .ot-card.ot-pending { border-left-color: #f59e0b; }
-  .ot-head {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 10px; margin-bottom: 4px;
-  }
-  .ot-name { font-weight: 700; font-size: 15px; color: #0f172a; }
-  .ot-date { font-size: 12px; color: #64748b; margin-bottom: 10px; }
-  .ot-times {
-    display: flex; flex-wrap: wrap; gap: 16px 22px; margin-bottom: 8px;
-  }
-  .ot-time { display: flex; flex-direction: column; }
-  .ot-label {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
-    color: #94a3b8; font-weight: 700;
-  }
-  .ot-val {
-    font-size: 14px; font-weight: 700; color: #1e3a5f;
-    font-variant-numeric: tabular-nums;
-  }
-  .ot-min { color: #d97706; }
-  .ot-reason {
-    font-size: 12px; color: #334155; background: #f8fafc;
-    border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
-    border-left: 3px solid #cbd5e1;
-  }
-  .ot-actions { display: flex; gap: 8px; margin-top: 6px; }
-  .ot-btn {
-    padding: 7px 16px; border: none; border-radius: 6px;
-    font-size: 12px; font-weight: 700; cursor: pointer;
-    letter-spacing: 0.3px;
-  }
-  .ot-approve { background: #10b981; color: #fff; }
-  .ot-approve:active { background: #059669; }
-  .ot-reject { background: #ef4444; color: #fff; }
-  .ot-reject:active { background: #dc2626; }
-  .ot-decided {
-    font-size: 12px; color: #64748b; margin-top: 6px;
-    padding-top: 8px; border-top: 1px dashed #e2e8f0;
-  }
-  .ot-badge {
-    background: #ef4444; color: #fff; border-radius: 999px;
-    font-size: 10px; font-weight: 700; padding: 1px 7px;
-    line-height: 1.6; min-width: 18px; text-align: center;
-  }
+  /* Proyek */
+  .br-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .br-name{font-weight:700;font-size:15px;color:#0f172a;}
+  .br-meta{font-size:12px;color:#64748b;margin:4px 0 8px;}
+  .br-actions{display:flex;gap:8px;flex-wrap:wrap;}
 
-  .empty-state {
-    text-align: center; padding: 40px 20px; color: #64748b;
-    background: #fff; border-radius: 8px; font-size: 14px;
-  }
-  .error-box {
-    background: #fee2e2; border: 1px solid #fecaca; color: #991b1b;
-    padding: 12px 16px; border-radius: 8px; font-size: 13px;
-  }
-  .placeholder {
-    text-align: center; padding: 60px 20px; color: #94a3b8;
-    background: #fff; border-radius: 8px; font-size: 14px;
-  }
+  /* Karyawan */
+  .emp-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .emp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .emp-name{font-weight:700;font-size:15px;color:#0f172a;}
+  .emp-meta{font-size:12px;color:#64748b;margin:4px 0 8px;}
+  .emp-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .emp-detail{margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0;}
+  .emp-detail h4{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;}
+  .chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:600;color:#334155;}
+  .chip .chip-x{border:none;background:none;color:#ef4444;font-weight:700;cursor:pointer;font-size:12px;padding:0;}
+  .chip .chip-star{color:#f59e0b;}
+  .inline-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0;}
+  .inline-form input,.inline-form select{padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;}
+  .form-grid label{font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:2px;}
+  .form-grid input,.form-grid select{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;}
+  .detail-msg{font-size:12px;color:#64748b;}
 
-  .photo-overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.9); z-index: 1000;
-    align-items: center; justify-content: center; padding: 20px;
-  }
-  .photo-overlay.show { display: flex; }
-  .photo-modal {
-    background: #fff; padding: 12px; border-radius: 8px;
-    max-width: 90vw; max-height: 90vh; display: flex;
-    flex-direction: column; gap: 10px;
-  }
-  .photo-modal img {
-    max-width: 85vw; max-height: 75vh; object-fit: contain;
-    border-radius: 4px;
-  }
-  .photo-close {
-    padding: 8px 16px; background: #1e3a5f; color: #fff;
-    border: none; border-radius: 6px; cursor: pointer; font-weight: 600;
-    align-self: flex-end;
-  }
+  /* Hari libur */
+  .hol-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .hol-date{font-weight:700;font-size:14px;color:#1e3a5f;}
+  .hol-name{font-size:13px;color:#334155;}
+  .hol-sub{font-size:11px;color:#94a3b8;}
 
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    padding: 10px 20px; border-radius: 8px; font-size: 13px;
-    font-weight: 600; color: #fff; z-index: 2000;
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
-    max-width: 90vw;
-  }
-  .toast.show { opacity: 1; }
-  .toast.info { background: #1e3a5f; }
-  .toast.success { background: #10b981; }
-  .toast.error { background: #dc2626; }
+  .empty-state{text-align:center;padding:40px 20px;color:#64748b;background:#fff;border-radius:8px;font-size:14px;}
+  .error-box{background:#fee2e2;border:1px solid #fecaca;color:#991b1b;padding:12px 16px;border-radius:8px;font-size:13px;}
+  .placeholder{text-align:center;padding:60px 20px;color:#94a3b8;background:#fff;border-radius:8px;font-size:14px;}
+
+  .photo-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+  .photo-overlay.show{display:flex;}
+  .photo-modal{background:#fff;padding:12px;border-radius:8px;max-width:90vw;max-height:90vh;display:flex;flex-direction:column;gap:10px;}
+  .photo-modal img{max-width:85vw;max-height:75vh;object-fit:contain;border-radius:4px;}
+  .photo-close{padding:8px 16px;background:#1e3a5f;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;align-self:flex-end;}
+
+  /* Modal keputusan */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1100;align-items:center;justify-content:center;padding:16px;}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);}
+  .modal-box h3{margin:0 0 6px;font-size:16px;color:#1e3a5f;}
+  .modal-box p{margin:0 0 12px;font-size:13px;color:#64748b;}
+  .modal-box textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;}
+  .modal-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;color:#fff;z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;}
+  .toast.show{opacity:1;}
+  .toast.info{background:#1e3a5f;}
+  .toast.success{background:#10b981;}
+  .toast.error{background:#dc2626;}
 </style>
 </head>
 <body>
@@ -274,7 +171,6 @@
   <button class="admin-tab active" data-tab="beranda">Beranda</button>
   <button class="admin-tab" data-tab="monitor">Monitor</button>
   <button class="admin-tab" data-tab="approvals">Approval</button>
-  <button class="admin-tab" data-tab="overtime">Lembur <span id="ot-badge" class="ot-badge" style="display:none">0</span></button>
   <button class="admin-tab" data-tab="branches">Proyek</button>
   <button class="admin-tab" data-tab="employees">Karyawan</button>
   <button class="admin-tab" data-tab="positions">Jabatan</button>
@@ -290,18 +186,13 @@
       <div class="greeting-title" id="beranda-greeting">Selamat datang</div>
       <div class="greeting-name" id="beranda-name">—</div>
     </div>
-
     <div class="stats-grid">
       <div class="stat-card"><span class="stat-label">Total Karyawan</span><span class="stat-value" id="stat-total">—</span></div>
       <div class="stat-card green"><span class="stat-label">Hadir</span><span class="stat-value" id="stat-hadir">—</span></div>
       <div class="stat-card red"><span class="stat-label">Belum Absen</span><span class="stat-value" id="stat-belum">—</span></div>
       <div class="stat-card orange"><span class="stat-label">Telat</span><span class="stat-value" id="stat-telat">—</span></div>
     </div>
-
-    <div class="section-title">
-      <span>Absensi Hari Ini</span>
-      <small id="beranda-updated"></small>
-    </div>
+    <div class="section-title"><span>Absensi Hari Ini</span><small id="beranda-updated"></small></div>
     <div id="beranda-content" class="empty-state">Memuat...</div>
   </section>
 
@@ -314,25 +205,25 @@
         <button id="monitor-refresh" class="btn-primary">Muat</button>
       </div>
     </div>
-    <div class="section-title" style="margin-top:0;">
-      <span></span>
-      <small id="monitor-updated"></small>
-    </div>
+    <div class="section-title" style="margin-top:0;"><span></span><small id="monitor-updated"></small></div>
     <div id="monitor-content" class="empty-state">Memuat...</div>
   </section>
 
-  <!-- APPROVAL IZIN & CUTI (Fase 2) -->
+  <!-- APPROVAL GABUNGAN: IZIN + CUTI + LEMBUR -->
   <section class="admin-section" id="tab-approvals">
-    <div class="placeholder">Approval izin &amp; cuti — Fase 2</div>
-  </section>
-
-  <!-- APPROVAL LEMBUR -->
-  <section class="admin-section" id="tab-overtime">
     <div class="section-head">
-      <h2>Approval Lembur</h2>
+      <h2>Approval</h2>
       <div class="filter-row">
+        <label>Jenis:
+          <select id="ap-type">
+            <option value="ALL">Semua</option>
+            <option value="PERMISSION">Izin / Sakit</option>
+            <option value="LEAVE">Cuti</option>
+            <option value="OVERTIME">Lembur</option>
+          </select>
+        </label>
         <label>Status:
-          <select id="ot-filter">
+          <select id="ap-status">
             <option value="PENDING">Menunggu</option>
             <option value="APPROVED">Disetujui</option>
             <option value="REJECTED">Ditolak</option>
@@ -340,19 +231,141 @@
         </label>
       </div>
     </div>
-    <div id="overtime-content" class="empty-state">Memuat...</div>
+    <div id="approvals-content" class="empty-state">Memuat...</div>
   </section>
 
-  <section class="admin-section" id="tab-branches"><div class="placeholder">Kelola proyek — Fase 3</div></section>
-  <section class="admin-section" id="tab-employees"><div class="placeholder">Kelola karyawan — Fase 4</div></section>
-  <section class="admin-section" id="tab-positions"><div class="placeholder">Kelola jabatan — Fase 5</div></section>
-  <section class="admin-section" id="tab-holidays"><div class="placeholder">Hari libur — Fase 6</div></section>
+  <!-- PROYEK -->
+  <section class="admin-section" id="tab-branches">
+    <div class="section-head">
+      <h2>Kelola Proyek</h2>
+      <div class="filter-row">
+        <label>Status:
+          <select id="br-filter">
+            <option value="ACTIVE">Aktif</option>
+            <option value="INACTIVE">Nonaktif</option>
+            <option value="">Semua</option>
+          </select>
+        </label>
+        <button id="br-add" class="btn-primary">+ Proyek</button>
+      </div>
+    </div>
+    <div id="branches-content" class="empty-state">Memuat...</div>
+  </section>
+
+  <!-- KARYAWAN -->
+  <section class="admin-section" id="tab-employees">
+    <div class="section-head">
+      <h2>Kelola Karyawan</h2>
+      <div class="filter-row">
+        <label>Status:
+          <select id="emp-filter">
+            <option value="ACTIVE">Aktif</option>
+            <option value="INACTIVE">Nonaktif</option>
+            <option value="">Semua</option>
+          </select>
+        </label>
+        <input type="text" id="emp-search" placeholder="Cari nama / username">
+        <button id="emp-refresh" class="btn-primary">Cari</button>
+        <button id="emp-add" class="btn-green">+ Karyawan</button>
+      </div>
+    </div>
+    <div id="employees-content" class="empty-state">Memuat...</div>
+  </section>
+
+  <!-- JABATAN -->
+  <section class="admin-section" id="tab-positions">
+    <div class="section-head">
+      <h2>Kelola Jabatan</h2>
+      <div class="filter-row">
+        <label>Karyawan: <select id="pos-employee"><option value="">Memuat...</option></select></label>
+      </div>
+    </div>
+    <div id="positions-content" class="empty-state">Pilih karyawan di atas.</div>
+  </section>
+
+  <!-- HARI LIBUR -->
+  <section class="admin-section" id="tab-holidays">
+    <div class="section-head">
+      <h2>Hari Libur</h2>
+      <div class="filter-row">
+        <label>Tahun: <input type="number" id="hol-year" style="width:90px"></label>
+        <button id="hol-refresh" class="btn-primary">Muat</button>
+      </div>
+    </div>
+    <div class="card att-card" style="margin-bottom:12px;">
+      <div class="form-grid" style="grid-template-columns:1fr 2fr auto;align-items:end;">
+        <div><label>Tanggal</label><input type="date" id="hol-date"></div>
+        <div><label>Nama liburan</label><input type="text" id="hol-name" placeholder="Contoh: Idul Fitri"></div>
+        <div><button id="hol-add" class="btn-green">Tambah</button></div>
+      </div>
+      <p class="detail-msg">Hari Minggu otomatis dihitung libur dan tidak perlu ditambahkan.</p>
+    </div>
+    <div id="holidays-content" class="empty-state">Memuat...</div>
+  </section>
 
 </main>
 
 <div id="photo-overlay" class="photo-overlay"></div>
+
+<!-- Modal keputusan ACC/TOLAK -->
+<div id="decision-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <h3 id="decision-title">Keputusan</h3>
+    <p id="decision-sub"></p>
+    <textarea id="decision-notes" rows="3" placeholder="Catatan keputusan (opsional)"></textarea>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="decision-cancel">Batal</button>
+      <button class="btn-red" id="decision-reject">TOLAK</button>
+      <button class="btn-green" id="decision-approve">ACC</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal form proyek -->
+<div id="branch-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <h3 id="branch-title">Proyek Baru</h3>
+    <div class="form-grid">
+      <div style="grid-column:1/-1;"><label>Nama proyek</label><input type="text" id="bf-name"></div>
+      <div style="grid-column:1/-1;"><label>Alamat</label><input type="text" id="bf-address"></div>
+      <div><label>Latitude</label><input type="text" id="bf-lat" placeholder="-6.2"></div>
+      <div><label>Longitude</label><input type="text" id="bf-lng" placeholder="106.8"></div>
+      <div><label>Radius (m)</label><input type="number" id="bf-radius" value="50" min="1" max="5000"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="branch-cancel">Batal</button>
+      <button class="btn-primary" id="branch-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal form karyawan baru -->
+<div id="emp-overlay" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Karyawan Baru</h3>
+    <div class="form-grid">
+      <div style="grid-column:1/-1;"><label>Nama lengkap</label><input type="text" id="ef-name"></div>
+      <div><label>Username</label><input type="text" id="ef-username" placeholder="3-32, a-z 0-9 . _ -"></div>
+      <div><label>No. HP</label><input type="text" id="ef-phone" placeholder="Opsional"></div>
+      <div style="grid-column:1/-1;"><label>Role</label>
+        <select id="ef-role">
+          <option value="EMPLOYEE">EMPLOYEE</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="CEO">CEO</option>
+          <option value="SUPERADMIN">SUPERADMIN</option>
+        </select>
+      </div>
+    </div>
+    <p class="detail-msg">Password sementara akan dibuat otomatis dan ditampilkan sekali setelah disimpan.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="emp-cancel">Batal</button>
+      <button class="btn-primary" id="emp-save">Buat Akun</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
-<script src="admin.js?v=4"></script>
+<script src="admin.js?v=5"></script>
 </body>
 </html>
