@@ -1,6 +1,8 @@
-/* Admin Panel — Beranda + Monitor + Realtime (patch nested attendance) */
+/* Admin Panel — Beranda + Monitor + Approval Lembur (patch lembur) */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyiopiu30K0YvWCoYBwYyb7RuK3F27Tczg9LmWwv9pJu2Q2naywG3t2XCqsM9P7tOMP/exec';
 const state = { user: null, token: null };
+
+/* ================= HELPERS ================= */
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -53,6 +55,8 @@ function toast(msg, type) {
   setTimeout(() => { el.className = 'toast'; }, 3000);
 }
 
+/* ================= API ================= */
+
 async function api(action, payload) {
   const body = {
     action,
@@ -77,7 +81,7 @@ async function api(action, payload) {
 
 function isAuthError(e) { return e && (e.code === 'AUTH' || e.code === 'FORBIDDEN'); }
 
-/* ---------- DATA FETCH (shared) ---------- */
+/* ================= DATA FETCH (shared) ================= */
 
 async function fetchCombined(date) {
   const [attData, usersData] = await Promise.all([
@@ -104,7 +108,6 @@ async function fetchCombined(date) {
 
   return eligible.map(u => {
     const raw = attByEmpId[String(u.employeeId).trim()] || {};
-    // Data absensi bisa nested di .attendance atau langsung di level atas
     const a = raw.attendance || raw;
     const ci = a.checkIn || {};
     const co = a.checkOut || {};
@@ -123,7 +126,7 @@ async function fetchCombined(date) {
   });
 }
 
-/* ---------- INIT ---------- */
+/* ================= INIT ================= */
 
 async function init() {
   state.token = localStorage.getItem('token');
@@ -152,7 +155,23 @@ async function init() {
       });
     }
 
+    // Tab Lembur hanya untuk SUPERADMIN (backend juga membatasi hal yang sama)
+    if (me.systemRole !== 'SUPERADMIN') {
+      const otTab = document.querySelector('[data-tab="overtime"]');
+      if (otTab) otTab.style.display = 'none';
+    }
+
     $('monitor-date').value = todayStr();
+
+    // Filter tab lembur
+    const otFilter = $('ot-filter');
+    if (otFilter) {
+      otFilter.value = OT_STATE.filter;
+      otFilter.addEventListener('change', () => {
+        OT_STATE.filter = otFilter.value;
+        loadOvertimeRequests();
+      });
+    }
 
     document.querySelectorAll('.admin-tab').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -162,6 +181,7 @@ async function init() {
     $('admin-logout').addEventListener('click', doLogout);
 
     loadBeranda();
+    loadOvertimeBadge();
     startPolling();
   } catch (e) {
     if (isAuthError(e)) { localStorage.removeItem('token'); location.href = 'index.html'; return; }
@@ -178,6 +198,7 @@ function switchTab(name) {
   });
   if (name === 'beranda') loadBeranda();
   if (name === 'monitor') loadMonitor();
+  if (name === 'overtime') loadOvertimeRequests();
 }
 
 async function doLogout() {
@@ -187,7 +208,7 @@ async function doLogout() {
   location.href = 'index.html';
 }
 
-/* ---------- REALTIME POLLING ---------- */
+/* ================= REALTIME POLLING ================= */
 
 let _pollTimer = null;
 function startPolling() {
@@ -196,7 +217,7 @@ function startPolling() {
     if (document.hidden) return;
     const active = document.querySelector('.admin-tab.active');
     if (!active) return;
-    if (active.dataset.tab === 'beranda') loadBeranda();
+    if (active.dataset.tab === 'beranda') { loadBeranda(); loadOvertimeBadge(); }
     else if (active.dataset.tab === 'monitor') loadMonitor();
   }, 60000);
 }
@@ -204,7 +225,7 @@ function stopPolling() {
   if (_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
 }
 
-/* ---------- BERANDA ---------- */
+/* ================= BERANDA ================= */
 
 async function loadBeranda() {
   const container = $('beranda-content');
@@ -247,7 +268,7 @@ async function loadBeranda() {
   }
 }
 
-/* ---------- MONITOR ---------- */
+/* ================= MONITOR ================= */
 
 async function loadMonitor() {
   const date = $('monitor-date').value;
@@ -283,7 +304,169 @@ async function loadMonitor() {
   }
 }
 
-/* ---------- RENDER ---------- */
+/* ================= APPROVAL LEMBUR ================= */
+
+const OT_STATE = { items: [], filter: 'PENDING' };
+
+function isOvertimeAdmin() {
+  return state.user && state.user.systemRole === 'SUPERADMIN';
+}
+
+async function loadOvertimeRequests() {
+  const container = $('overtime-content');
+  if (!container) return;
+
+  // Backend membatasi lembur hanya untuk SUPERADMIN.
+  // Kita cek dulu agar ADMIN/CEO tidak memicu FORBIDDEN -> logout otomatis.
+  if (!isOvertimeAdmin()) {
+    container.className = 'empty-state';
+    container.textContent = 'Hanya SUPERADMIN yang dapat mengakses approval lembur.';
+    return;
+  }
+
+  container.className = 'loading-spinner';
+  container.textContent = 'Memuat data...';
+
+  try {
+    const res = await api('listOvertimeRequests', {
+      status: OT_STATE.filter,
+      page: 1,
+      pageSize: 100
+    });
+    OT_STATE.items = (res && res.items) || [];
+
+    if (!OT_STATE.items.length) {
+      container.className = 'empty-state';
+      container.textContent = 'Tidak ada pengajuan lembur' +
+        (OT_STATE.filter === 'PENDING' ? ' pending.' : ' dengan status ini.');
+      return;
+    }
+
+    container.className = '';
+    container.innerHTML = renderOvertimeList(OT_STATE.items);
+    container.querySelectorAll('[data-ot-approve]').forEach(btn => {
+      btn.addEventListener('click', () => decideOvertimeAction(btn.dataset.otApprove, 'APPROVE'));
+    });
+    container.querySelectorAll('[data-ot-reject]').forEach(btn => {
+      btn.addEventListener('click', () => decideOvertimeAction(btn.dataset.otReject, 'REJECT'));
+    });
+  } catch (e) {
+    // Hanya AUTH yang dianggap sesi mati. FORBIDDEN tidak, karena tab
+    // ini hanya aktif untuk SUPERADMIN yang memang berhak.
+    if (e.code === 'AUTH') {
+      localStorage.removeItem('token');
+      location.href = 'index.html';
+      return;
+    }
+    container.className = '';
+    container.innerHTML = '<div class="error-box"><strong>Gagal memuat:</strong> ' +
+      esc(e.message) + '</div>';
+    console.error('loadOvertimeRequests:', e);
+  }
+}
+
+function renderOvertimeList(items) {
+  const canDecide = isOvertimeAdmin();
+
+  const cards = items.map(r => {
+    const statusBadge = renderOvertimeStatusBadge(r.status);
+    const durasi = r.overtimeMinutes >= 60
+      ? Math.floor(r.overtimeMinutes / 60) + ' jam ' + (r.overtimeMinutes % 60) + ' mnt'
+      : r.overtimeMinutes + ' menit';
+
+    let actions = '';
+    if (canDecide && r.status === 'PENDING') {
+      actions = '<div class="ot-actions">' +
+        '<button class="ot-btn ot-approve" data-ot-approve="' + esc(r.overtimeId) + '">ACC</button>' +
+        '<button class="ot-btn ot-reject" data-ot-reject="' + esc(r.overtimeId) + '">TOLAK</button>' +
+        '</div>';
+    } else if (r.status !== 'PENDING') {
+      actions = '<div class="ot-decided">' +
+        'Diputuskan: ' + esc(r.decidedByName || r.decidedBy || '—') +
+        ' · ' + fmtTimeOnly(r.decidedAt) +
+        (r.decisionNotes ? '<br>Catatan: ' + esc(r.decisionNotes) : '') +
+        '</div>';
+    }
+
+    return '<div class="ot-card' + (r.status === 'PENDING' ? ' ot-pending' : '') + '">' +
+      '<div class="ot-head">' +
+        '<span class="ot-name">' + esc(r.employeeName) + '</span>' + statusBadge +
+      '</div>' +
+      '<div class="ot-date">' + fmtDateId(r.date) + '</div>' +
+      '<div class="ot-times">' +
+        '<div class="ot-time"><span class="ot-label">Masuk</span><span class="ot-val">' + fmtTimeOnly(r.checkInTime) + '</span></div>' +
+        '<div class="ot-time"><span class="ot-label">Pulang</span><span class="ot-val">' + fmtTimeOnly(r.physicalCheckOutTime) + '</span></div>' +
+        '<div class="ot-time"><span class="ot-label">Batas</span><span class="ot-val">' + fmtTimeOnly(r.effectiveEndTime) + '</span></div>' +
+        '<div class="ot-time"><span class="ot-label">Lembur</span><span class="ot-val ot-min">' + durasi + '</span></div>' +
+      '</div>' +
+      (r.reason ? '<div class="ot-reason">💬 ' + esc(r.reason) + '</div>' : '') +
+      actions +
+      '</div>';
+  }).join('');
+
+  return '<div class="ot-list">' + cards + '</div>';
+}
+
+function renderOvertimeStatusBadge(status) {
+  if (status === 'PENDING') return '<span class="badge badge-warn">Menunggu</span>';
+  if (status === 'APPROVED') return '<span class="badge badge-ok">Disetujui</span>';
+  if (status === 'REJECTED') return '<span class="badge badge-neutral">Ditolak</span>';
+  return '<span class="badge badge-neutral">' + esc(status) + '</span>';
+}
+
+async function decideOvertimeAction(overtimeId, decision) {
+  const isApprove = decision === 'APPROVE';
+  const label = isApprove ? 'menyetujui' : 'menolak';
+  if (!confirm('Yakin ' + label + ' pengajuan lembur ini?')) return;
+
+  let notes = '';
+  if (!isApprove) {
+    const input = prompt('Alasan penolakan (opsional):');
+    if (input === null) return;
+    notes = input.trim();
+  }
+
+  try {
+    await api('decideOvertimeRequest', {
+      overtimeId: overtimeId,
+      decision: decision,
+      notes: notes
+    });
+    toast(isApprove ? 'Lembur disetujui.' : 'Lembur ditolak.', 'success');
+    loadOvertimeRequests();
+    loadOvertimeBadge();
+  } catch (e) {
+    if (e.code === 'AUTH') {
+      localStorage.removeItem('token');
+      location.href = 'index.html';
+      return;
+    }
+    toast('Gagal: ' + e.message, 'error');
+  }
+}
+
+/* ================= BADGE PENDING ================= */
+
+async function loadOvertimeBadge() {
+  const badge = $('ot-badge');
+  if (!badge) return;
+
+  if (!isOvertimeAdmin()) {
+    badge.style.display = 'none';
+    return;
+  }
+
+  try {
+    const res = await api('getPendingOvertimeCount');
+    const n = (res && res.pending) || 0;
+    badge.textContent = n;
+    badge.style.display = n > 0 ? 'inline-flex' : 'none';
+  } catch (e) {
+    console.error('loadOvertimeBadge:', e);
+  }
+}
+
+/* ================= RENDER ABSENSI ================= */
 
 function renderAttCards(items) {
   const cards = items.map(r => {
