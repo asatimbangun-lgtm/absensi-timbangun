@@ -1,7 +1,9 @@
-/* lembur.js — Fitur lembur sisi member, berdiri sendiri.
- * Tidak mengubah app.js sama pun:
- * 1. Toast setelah check-out lembur (pantau respons checkOut)
- * 2. Riwayat lembur pribadi (listMyOvertimeRequests), dibuka dari Profil
+/* lembur.js v2 — Fitur lembur sisi member, berdiri sendiri.
+ * Perubahan dari v1:
+ * - Kartu Riwayat Lembur dipindah ke Beranda (disisipkan otomatis,
+ *   karena Beranda dirender dinamis oleh app.js)
+ * - Klik memakai listener fase capture di document, agar tidak
+ *   bisa diblokir handler app.js (stopPropagation dsb.)
  */
 (function () {
   'use strict';
@@ -49,6 +51,11 @@
     'max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.25);}' +
     '.ot-toast.show{opacity:1;}' +
     '.ot-toast.ok{background:#10b981;}' +
+    '.ot-home-btn{display:flex;align-items:center;justify-content:center;gap:8px;' +
+    'width:100%;padding:14px;margin:10px 0;border:1px solid #dbeafe;background:#eff6ff;' +
+    'border-radius:12px;color:#1d4ed8;font-weight:700;font-size:14px;cursor:pointer;' +
+    'font-family:inherit;}' +
+    '.ot-home-btn:active{background:#dbeafe;}' +
     '.ot-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;' +
     'box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:4px solid #cbd5e1;}' +
     '.ot-card.pending{border-left-color:#f59e0b;}' +
@@ -117,11 +124,7 @@
     });
   }
 
-  /* ---------- Toast lembur setelah check-out ----------
-   * Bungkus fetch: pantau respons action=checkOut.
-   * Jika overtimeMinutes > 0, beri tahu karyawan bahwa lembur
-   * tercatat dan menunggu ACC admin. Tanpa mengubah app.js.
-   */
+  /* ---------- Toast lembur setelah check-out ---------- */
 
   var _origFetch = window.fetch;
   window.fetch = function (url, opts) {
@@ -132,7 +135,6 @@
         var body = JSON.parse(opts.body);
         if (body.action === 'checkOut') {
           p.then(function (res) {
-            // clone sebelum app.js membaca body
             res.clone().json().then(function (j) {
               if (j && j.ok && j.data && Number(j.data.overtimeMinutes) > 0) {
                 var menit = Number(j.data.overtimeMinutes);
@@ -143,17 +145,11 @@
           }).catch(function () {});
         }
       }
-    } catch (e) { /* abaikan, biarkan fetch normal */ }
+    } catch (e) { /* abaikan */ }
     return p;
   };
 
-  /* ---------- Layar riwayat lembur ---------- */
-
-  var STATUS_LABEL = {
-    PENDING:  ['pending',  'Menunggu'],
-    APPROVED: ['approved', 'Disetujui'],
-    REJECTED: ['rejected', 'Ditolak']
-  };
+  /* ---------- Navigasi layar ---------- */
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(function (s) {
@@ -167,6 +163,64 @@
     }
     window.scrollTo(0, 0);
   }
+
+  /* ---------- Kartu di Beranda ----------
+   * Beranda dirender dinamis oleh app.js ke #dynamic-content.
+   * Pantau perubahan: setiap kali #screen-home aktif dan tombol
+   * belum ada, sisipkan setelah tombol "Lihat Rekap Bulanan"
+   * (atau di akhir konten bila tombol itu tidak ditemukan).
+   */
+
+  var HOME_BTN_ID = 'home-riwayat-lembur';
+
+  function ensureHomeButton() {
+    var home = document.getElementById('screen-home');
+    if (!home || home.classList.contains('hidden')) return;
+
+    if (document.getElementById(HOME_BTN_ID)) return;
+
+    var dynamic = document.getElementById('dynamic-content');
+    if (!dynamic || !dynamic.innerHTML.trim()) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = HOME_BTN_ID;
+    btn.className = 'ot-home-btn';
+    btn.innerHTML = '<span>🌙</span> Riwayat Lembur';
+
+    var anchor = null;
+    var candidates = dynamic.querySelectorAll('button, .card, div');
+    for (var i = 0; i < candidates.length; i++) {
+      var t = (candidates[i].textContent || '').trim();
+      if (t.indexOf('Rekap Bulanan') !== -1) {
+        anchor = candidates[i];
+        break;
+      }
+    }
+
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    } else {
+      dynamic.appendChild(btn);
+    }
+  }
+
+  var mo = new MutationObserver(ensureHomeButton);
+  document.addEventListener('DOMContentLoaded', function () {
+    var dynamic = document.getElementById('dynamic-content');
+    if (dynamic) {
+      mo.observe(dynamic, { childList: true, subtree: true });
+    }
+    ensureHomeButton();
+  });
+
+  /* ---------- Riwayat lembur ---------- */
+
+  var STATUS_LABEL = {
+    PENDING:  ['pending',  'Menunggu'],
+    APPROVED: ['approved', 'Disetujui'],
+    REJECTED: ['rejected', 'Ditolak']
+  };
 
   function renderCard(r) {
     var st = STATUS_LABEL[r.status] || ['pending', r.status];
@@ -196,40 +250,56 @@
       '</div>';
   }
 
-  function loadRiwayat() {
+  var loading = false;
+
+  function openRiwayat() {
+    showScreen('screen-lembur');
+
     var list = document.getElementById('lembur-list');
     if (!list) return;
+    if (loading) return;
+    loading = true;
     list.innerHTML = '<div class="ot-empty">Memuat...</div>';
 
     api('listMyOvertimeRequests', {}).then(function (res) {
       var items = (res && (res.items || res.requests)) ||
                   (Array.isArray(res) ? res : []);
-      if (!items.length) {
-        list.innerHTML = '<div class="ot-empty">Belum ada pengajuan lembur.</div>';
-        return;
-      }
-      list.innerHTML = items.map(renderCard).join('');
+      list.innerHTML = items.length
+        ? items.map(renderCard).join('')
+        : '<div class="ot-empty">Belum ada pengajuan lembur.</div>';
+      loading = false;
     }).catch(function (e) {
       list.innerHTML = '<div class="ot-err"><strong>Gagal memuat:</strong> ' +
         esc(e.message) + '</div>';
+      loading = false;
     });
-  }
-
-  function openRiwayat() {
-    showScreen('screen-lembur');
-    loadRiwayat();
   }
 
   function closeRiwayat() {
     showScreen('screen-home');
   }
 
-  /* ---------- Init ---------- */
+  /* ---------- Klik fase capture ----------
+   * Listener ini berjalan paling awal (sebelum handler app.js),
+   * jadi stopPropagation atau preventDefault dari app.js
+   * tidak bisa membloknya lagi.
+   */
 
-  document.addEventListener('DOMContentLoaded', function () {
-    var btn = document.getElementById('profil-riwayat-lembur');
-    if (btn) btn.addEventListener('click', openRiwayat);
-    var close = document.getElementById('lembur-close');
-    if (close) close.addEventListener('click', closeRiwayat);
-  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest('#home-riwayat-lembur') ||
+        t.closest('#profil-riwayat-lembur')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openRiwayat();
+      return;
+    }
+    if (t.closest('#lembur-close')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeRiwayat();
+    }
+  }, true);
 })();
