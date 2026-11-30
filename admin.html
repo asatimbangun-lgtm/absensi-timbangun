@@ -42,6 +42,7 @@
     padding: 8px 14px; border: none; background: transparent;
     font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer;
     border-radius: 6px; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .admin-tab:active { background: #e2e8f0; }
   .admin-tab.active { background: #1e3a5f; color: #fff; }
@@ -99,9 +100,10 @@
   .section-head h2 { margin: 0; font-size: 17px; color: #1e3a5f; }
   .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .filter-row label { font-size: 12px; font-weight: 600; color: #334155; white-space: nowrap; }
-  .filter-row input[type="date"] {
+  .filter-row input[type="date"],
+  .filter-row select {
     padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
-    font-size: 13px; font-family: inherit;
+    font-size: 13px; font-family: inherit; background: #fff;
   }
   .btn-primary {
     padding: 6px 14px; border: none; border-radius: 6px;
@@ -158,6 +160,58 @@
   .badge-warn { background: #fef3c7; color: #92400e; }
   .badge-neutral { background: #e2e8f0; color: #475569; }
 
+  /* ============ KARTU LEMBUR ============ */
+  .ot-list { display: flex; flex-direction: column; gap: 10px; }
+  .ot-card {
+    background: #fff; border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border-left: 4px solid #cbd5e1;
+  }
+  .ot-card.ot-pending { border-left-color: #f59e0b; }
+  .ot-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 4px;
+  }
+  .ot-name { font-weight: 700; font-size: 15px; color: #0f172a; }
+  .ot-date { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+  .ot-times {
+    display: flex; flex-wrap: wrap; gap: 16px 22px; margin-bottom: 8px;
+  }
+  .ot-time { display: flex; flex-direction: column; }
+  .ot-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #94a3b8; font-weight: 700;
+  }
+  .ot-val {
+    font-size: 14px; font-weight: 700; color: #1e3a5f;
+    font-variant-numeric: tabular-nums;
+  }
+  .ot-min { color: #d97706; }
+  .ot-reason {
+    font-size: 12px; color: #334155; background: #f8fafc;
+    border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
+    border-left: 3px solid #cbd5e1;
+  }
+  .ot-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .ot-btn {
+    padding: 7px 16px; border: none; border-radius: 6px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.3px;
+  }
+  .ot-approve { background: #10b981; color: #fff; }
+  .ot-approve:active { background: #059669; }
+  .ot-reject { background: #ef4444; color: #fff; }
+  .ot-reject:active { background: #dc2626; }
+  .ot-decided {
+    font-size: 12px; color: #64748b; margin-top: 6px;
+    padding-top: 8px; border-top: 1px dashed #e2e8f0;
+  }
+  .ot-badge {
+    background: #ef4444; color: #fff; border-radius: 999px;
+    font-size: 10px; font-weight: 700; padding: 1px 7px;
+    line-height: 1.6; min-width: 18px; text-align: center;
+  }
+
   .empty-state {
     text-align: center; padding: 40px 20px; color: #64748b;
     background: #fff; border-radius: 8px; font-size: 14px;
@@ -201,6 +255,7 @@
   }
   .toast.show { opacity: 1; }
   .toast.info { background: #1e3a5f; }
+  .toast.success { background: #10b981; }
   .toast.error { background: #dc2626; }
 </style>
 </head>
@@ -219,6 +274,7 @@
   <button class="admin-tab active" data-tab="beranda">Beranda</button>
   <button class="admin-tab" data-tab="monitor">Monitor</button>
   <button class="admin-tab" data-tab="approvals">Approval</button>
+  <button class="admin-tab" data-tab="overtime">Lembur <span id="ot-badge" class="ot-badge" style="display:none">0</span></button>
   <button class="admin-tab" data-tab="branches">Proyek</button>
   <button class="admin-tab" data-tab="employees">Karyawan</button>
   <button class="admin-tab" data-tab="positions">Jabatan</button>
@@ -265,7 +321,28 @@
     <div id="monitor-content" class="empty-state">Memuat...</div>
   </section>
 
-  <section class="admin-section" id="tab-approvals"><div class="placeholder">Approval izin & cuti — Fase 2</div></section>
+  <!-- APPROVAL IZIN & CUTI (Fase 2) -->
+  <section class="admin-section" id="tab-approvals">
+    <div class="placeholder">Approval izin &amp; cuti — Fase 2</div>
+  </section>
+
+  <!-- APPROVAL LEMBUR -->
+  <section class="admin-section" id="tab-overtime">
+    <div class="section-head">
+      <h2>Approval Lembur</h2>
+      <div class="filter-row">
+        <label>Status:
+          <select id="ot-filter">
+            <option value="PENDING">Menunggu</option>
+            <option value="APPROVED">Disetujui</option>
+            <option value="REJECTED">Ditolak</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="overtime-content" class="empty-state">Memuat...</div>
+  </section>
+
   <section class="admin-section" id="tab-branches"><div class="placeholder">Kelola proyek — Fase 3</div></section>
   <section class="admin-section" id="tab-employees"><div class="placeholder">Kelola karyawan — Fase 4</div></section>
   <section class="admin-section" id="tab-positions"><div class="placeholder">Kelola jabatan — Fase 5</div></section>
@@ -276,6 +353,6 @@
 <div id="photo-overlay" class="photo-overlay"></div>
 <div id="toast" class="toast"></div>
 
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>
