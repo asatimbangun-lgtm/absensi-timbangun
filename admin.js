@@ -15,7 +15,7 @@ var state = {
   detailEmployeeId: null,
   posEmployeeId: null,
   editingBranchId: null,
-  decision: null // {action, id, label}
+  decision: null
 };
 
 /* ================= UTIL ================= */
@@ -240,11 +240,10 @@ function loadDashboard() {
 }
 
 function renderAttCard(r) {
-  var photos = '';
   var btns = [];
   if (r.checkInPhotoFileId) btns.push('<button class="photo-btn" data-photo="' + esc(r.checkInPhotoFileId) + '">Foto Masuk</button>');
   if (r.checkOutPhotoFileId) btns.push('<button class="photo-btn" data-photo="' + esc(r.checkOutPhotoFileId) + '">Foto Pulang</button>');
-  if (btns.length) photos = '<div class="att-photos">' + btns.join('') + '</div>';
+  var photos = btns.length ? '<div class="att-photos">' + btns.join('') + '</div>' : '';
   return '<div class="att-card">' +
     '<div class="att-card-head"><span class="att-name">' + esc(r.employeeNameSnapshot || r.employeeName || '—') + '</span>' +
     (r.attendanceStatus ? '<span class="badge ' + (r.attendanceStatus === 'HADIR' || r.attendanceStatus === 'PRESENT' ? 'badge-ok' : 'badge-neutral') + '">' + esc(r.attendanceStatus) + '</span>' : '') +
@@ -326,7 +325,7 @@ function normalizeOvertime_(r) {
     reason: r.reason,
     decisionNotes: r.decisionNotes,
     decidedBy: r.decidedByNameSnapshot, decidedAt: r.decidedAt,
-    approveAction: 'decideOvertimeRequest', idField: 'overtimeId'
+    idField: 'overtimeId'
   };
 }
 function normalizeLeave_(r) {
@@ -341,7 +340,7 @@ function normalizeLeave_(r) {
     reason: r.reason,
     decisionNotes: r.decisionNotes,
     decidedBy: r.decidedByUserId, decidedAt: r.decidedAt,
-    approveAction: 'decideLeaveRequest', idField: 'requestId'
+    idField: 'requestId'
   };
 }
 function normalizePermission_(r) {
@@ -356,9 +355,9 @@ function normalizePermission_(r) {
     ],
     reason: r.reason,
     attachmentFileId: r.attachmentFileId,
-    decisionNotes: '', // backend izin belum menyimpan catatan keputusan
-    decidedBy: '', decidedAt: '',
-    approveAction: 'decidePermissionRequest', idField: 'requestId'
+    decisionNotes: r.decisionNotes || '',
+    decidedBy: r.decidedByNameSnapshot || '', decidedAt: r.decidedAt || '',
+    idField: 'requestId'
   };
 }
 
@@ -438,7 +437,6 @@ function ensureBranchesLoaded() {
 function loadBranches() {
   $('branches-content').innerHTML = '<div class="loading-spinner">Memuat...</div>';
   var filter = $('br-filter').value;
-  // listBranches default hanya ACTIVE bila status kosong, jadi "Semua" = dua panggilan.
   var p = filter
     ? api('listBranches', { status: filter }).then(function(r){ return itemsOf(r); })
     : Promise.all([
@@ -481,7 +479,7 @@ function openBranchCreate() {
 }
 
 function openBranchEdit(branchId) {
-  var b = state.branches.concat().find(function(x){ return x.branchId === branchId; });
+  var b = state.branches.find(function(x){ return x.branchId === branchId; });
   if (!b) return;
   state.editingBranchId = branchId;
   $('branch-title').textContent = 'Edit Proyek';
@@ -660,7 +658,6 @@ function saveEmployeeEdit(employeeId) {
 /* ================= JABATAN (tab) ================= */
 
 function loadPositionsTab() {
-  var sel = $('pos-employee');
   if (!state.employees.length) {
     api('listUsers', { page: 1, pageSize: 200 }).then(function(res){
       state.employees = itemsOf(res);
@@ -733,6 +730,7 @@ function loadPositionsPanel() {
         '<input type="checkbox" id="pos-new-op"> Operasional</label>' +
         '</div>';
 
+      ensurePosDatalist();
       $('pos-new-add').addEventListener('click', addPositionToEmployee);
     })
     .catch(function(e){
@@ -754,7 +752,7 @@ function addPositionToEmployee() {
   }).then(function(){
     toast('Jabatan ditambahkan.', 'success');
     loadPositionsPanel();
-    state.employees = []; // muat ulang badge "Wajib Absen" nanti
+    state.employees = [];
   }).catch(function(e){ toast('Gagal: ' + e.message, 'error'); });
 }
 
@@ -815,9 +813,6 @@ function openPhoto(fileId) {
     '</div>';
   overlay.classList.add('show');
   overlay.querySelector('.photo-close').addEventListener('click', closePhoto);
-  overlay.addEventListener('click', function h(ev){
-    if (ev.target === overlay) { overlay.removeEventListener('click', h); closePhoto(); }
-  });
 
   api('getPhoto', { fileId: fileId }).then(function(res){
     var uri = res.dataUri || res.url || '';
@@ -849,18 +844,15 @@ document.addEventListener('click', function(ev){
   var t = ev.target;
   if (!t || !t.closest) return;
 
-  // Foto
   var photoBtn = t.closest('[data-photo]');
   if (photoBtn) { openPhoto(photoBtn.dataset.photo); return; }
 
-  // Keputusan approval
   var dec = t.closest('[data-decide]');
   if (dec) {
     openDecision(dec.dataset.kind, dec.dataset.id, dec.dataset.name, dec.dataset.decide);
     return;
   }
 
-  // Proyek
   var brEdit = t.closest('[data-branch-edit]');
   if (brEdit) { openBranchEdit(brEdit.dataset.branchEdit); return; }
   var brToggle = t.closest('[data-branch-toggle]');
@@ -874,7 +866,6 @@ document.addEventListener('click', function(ev){
     return;
   }
 
-  // Karyawan
   var empDetail = t.closest('[data-emp-detail]');
   if (empDetail) { toggleEmployeeDetail(empDetail.dataset.empDetail); return; }
   var empStatus = t.closest('[data-emp-status]');
@@ -891,19 +882,23 @@ document.addEventListener('click', function(ev){
   var empSave = t.closest('[data-emp-save]');
   if (empSave) { saveEmployeeEdit(empSave.dataset.empSave); return; }
 
-  // Jabatan dalam panel detail karyawan
   var posAdd = t.closest('[data-pos-add]');
   if (posAdd) { addPositionInline(posAdd.dataset.posAdd); return; }
   var posRemove = t.closest('[data-pos-remove]');
   if (posRemove) {
     if (!confirm('Hapus jabatan ini?')) return;
     api('removePosition', { positionId: posRemove.dataset.posRemove })
-      .then(function(){ toast('Jabatan dihapus.', 'success'); refreshAfterPositionChange(); })
+      .then(function(){
+        toast('Jabatan dihapus.', 'success');
+        if ($('tab-positions').classList.contains('active') && state.posEmployeeId) {
+          loadPositionsPanel();
+        }
+        if ($('tab-employees').classList.contains('active')) refreshDetail();
+      })
       .catch(function(e){ toast('Gagal: ' + e.message, 'error'); });
     return;
   }
 
-  // Penugasan proyek dalam panel detail
   var ebAssign = t.closest('[data-eb-assign]');
   if (ebAssign) { assignBranchInline(ebAssign.dataset.ebAssign); return; }
   var ebPrimary = t.closest('[data-eb-primary]');
@@ -924,7 +919,6 @@ document.addEventListener('click', function(ev){
     return;
   }
 
-  // Hari libur
   var holRemove = t.closest('[data-hol-remove]');
   if (holRemove) {
     if (!confirm('Hapus hari libur ini?')) return;
@@ -933,8 +927,6 @@ document.addEventListener('click', function(ev){
       .catch(function(e){ toast('Gagal: ' + e.message, 'error'); });
   }
 });
-
-/* Aksi jabatan & penugasan di panel detail karyawan (tab Karyawan) */
 
 function addPositionInline(employeeId) {
   var code = $('pos-code-' + employeeId).value.trim().toUpperCase();
@@ -967,19 +959,11 @@ function assignBranchInline(employeeId) {
 }
 
 function refreshDetail() {
-  if (state.detailEmployeeId) {
-    var panel = $('emp-detail-' + state.detailEmployeeId);
-    if (panel && panel.style.display !== 'none') {
-      toggleEmployeeDetail(state.detailEmployeeId); // tutup
-      toggleEmployeeDetail(state.detailEmployeeId); // buka ulang dengan data baru
-    }
-  }
-}
-
-function refreshAfterPositionChange() {
-  state.employees = [];
-  if (state.posEmployeeId) loadPositionsPanel();
-  if ($('tab-employees').classList.contains('active')) loadEmployees();
+  if (!state.detailEmployeeId) return;
+  var panel = $('emp-detail-' + state.detailEmployeeId);
+  if (!panel || panel.style.display === 'none') return;
+  toggleEmployeeDetail(state.detailEmployeeId);
+  toggleEmployeeDetail(state.detailEmployeeId);
 }
 
 /* ================= INIT ================= */
