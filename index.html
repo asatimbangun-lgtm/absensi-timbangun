@@ -130,6 +130,18 @@
   <div class="page-content" id="riwayat-list"></div>
 </section>
 
+<!-- ================= RIWAYAT LEMBUR ================= -->
+<section id="screen-lembur" class="screen hidden">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Riwayat Lembur</h1>
+      <p class="page-subtitle">Pengajuan lembur Anda</p>
+    </div>
+    <button class="page-close" id="lembur-close" aria-label="Tutup">✕</button>
+  </header>
+  <div class="page-content" id="lembur-list"></div>
+</section>
+
 <!-- ================= REKAP ================= -->
 <section id="screen-rekap" class="screen hidden">
   <header class="page-header">
@@ -200,6 +212,12 @@
       <h3 class="card-title">Proyek Saya</h3>
       <div id="profil-proyek-list"></div>
     </div>
+
+    <button class="card card-action" id="profil-riwayat-lembur" type="button">
+      <span class="ic">🌙</span>
+      <span class="txt">Riwayat Lembur</span>
+      <span class="chev">›</span>
+    </button>
 
     <button class="card card-action" id="profil-ganti-pw" type="button">
       <span class="ic">🔒</span>
@@ -281,5 +299,6 @@
 </div>
 
 <script src="app.js"></script>
+<script src="lembur.js"></script>
 </body>
 </html>
