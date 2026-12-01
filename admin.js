@@ -220,18 +220,45 @@ function redirectToLogin() {
 
 /* ================= CSV ================= */
 
+/**
+ * Deteksi separator yang cocok untuk Excel sesuai locale browser.
+ * Region Indonesia dan sebagian besar Eropa memakai titik-koma.
+ */
+function csvSeparator() {
+  var lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+  var semiLocales = ['id', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'ru', 'tr', 'vi'];
+  for (var i = 0; i < semiLocales.length; i++) {
+    if (lang.indexOf(semiLocales[i]) === 0) return ';';
+  }
+  return ',';
+}
+
+/**
+ * Unduh CSV dengan separator yang sesuai locale.
+ * Baris `sep=X` di awal file adalah direktif Microsoft yang dibaca Excel
+ * untuk menentukan pemisah kolom secara eksplisit.
+ */
 function downloadCsv(filename, rows) {
+  var sep = csvSeparator();
+
   var lines = rows.map(function (row) {
     return row.map(function (v) {
       var s = String(v == null ? '' : v);
       if (s === '') return '';
-      if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      // Kutip bila mengandung pemisah, kutip ganda, atau baris baru
+      if (s.indexOf(sep) !== -1 || /["\n\r]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
       return s;
-    }).join(',');
+    }).join(sep);
   });
 
   var csv = lines.join('\r\n');
-  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+
+  // BOM UTF-8 (untuk karakter non-ASCII) + direktif sep (untuk Excel)
+  var content = '\ufeffsep=' + sep + '\r\n' + csv;
+
+  var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
@@ -241,6 +268,7 @@ function downloadCsv(filename, rows) {
   document.body.removeChild(a);
   setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
 }
+
 
 /* ================= STATUS RENDER ================= */
 
