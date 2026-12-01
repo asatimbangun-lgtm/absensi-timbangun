@@ -216,26 +216,39 @@ function loadDashboard() {
   var days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   var months = ['Januari','Februari','Maret','April','Mei','Juni',
                 'Juli','Agustus','September','Oktober','November','Desember'];
-  $('beranda-date').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  $('beranda-date').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' +
+    months[d.getMonth()] + ' ' + d.getFullYear();
   var h = d.getHours();
-  $('beranda-greeting').textContent = h < 11 ? 'Selamat pagi,' : h < 15 ? 'Selamat siang,' : h < 18 ? 'Selamat sore,' : 'Selamat malam,';
+  $('beranda-greeting').textContent = h < 11 ? 'Selamat pagi,'
+    : h < 15 ? 'Selamat siang,' : h < 18 ? 'Selamat sore,' : 'Selamat malam,';
   $('beranda-name').textContent = state.me.employeeName;
 
   $('beranda-content').innerHTML = '<div class="loading-spinner">Memuat...</div>';
-  api('getDashboardSummary', {}).then(function(res){
-    $('stat-total').textContent = res.totalEmployees != null ? res.totalEmployees : (res.total != null ? res.total : '—');
-    $('stat-hadir').textContent = res.present != null ? res.present : (res.hadir != null ? res.hadir : '—');
-    $('stat-belum').textContent = res.notCheckedIn != null ? res.notCheckedIn : (res.belum != null ? res.belum : '—');
-    $('stat-telat').textContent = res.late != null ? res.late : (res.telat != null ? res.telat : '—');
+
+  Promise.all([
+    api('getDashboardSummary', {}),
+    api('getDailyAttendance', { date: todayStr() })
+  ]).then(function(results){
+    var summary = results[0] || {};
+    var daily = results[1] || {};
+
+    $('stat-total').textContent = summary.totalActiveUsers != null ? summary.totalActiveUsers : '—';
+    $('stat-hadir').textContent = summary.presentToday != null ? summary.presentToday : '—';
+    $('stat-belum').textContent = summary.notYetCheckIn != null ? summary.notYetCheckIn : '—';
+    $('stat-telat').textContent = summary.lateToday != null ? summary.lateToday : '—';
     $('beranda-updated').textContent = 'Update ' + nowHHMM();
-    var items = itemsOf(res);
+
+    var items = daily.result || [];
     if (!items.length) {
-      $('beranda-content').innerHTML = '<div class="empty-state">Belum ada absensi hari ini.</div>';
+      $('beranda-content').innerHTML =
+        '<div class="empty-state">Belum ada karyawan wajib absen hari ini.</div>';
       return;
     }
-    $('beranda-content').innerHTML = '<div class="att-list">' + items.map(renderAttCard).join('') + '</div>';
+    $('beranda-content').innerHTML =
+      '<div class="att-list">' + items.map(renderAttCard).join('') + '</div>';
   }).catch(function(e){
-    $('beranda-content').innerHTML = '<div class="error-box"><strong>Gagal memuat:</strong> ' + esc(e.message) + '</div>';
+    $('beranda-content').innerHTML =
+      '<div class="error-box"><strong>Gagal memuat:</strong> ' + esc(e.message) + '</div>';
   });
 }
 
@@ -263,16 +276,20 @@ function loadMonitor() {
   $('monitor-content').innerHTML = '<div class="loading-spinner">Memuat...</div>';
   api('getDailyAttendance', { date: date }).then(function(res){
     $('monitor-updated').textContent = 'Update ' + nowHHMM();
-    var items = itemsOf(res);
+    var items = (res && res.result) || [];
     if (!items.length) {
-      $('monitor-content').innerHTML = '<div class="empty-state">Tidak ada absensi pada tanggal ini.</div>';
+      $('monitor-content').innerHTML =
+        '<div class="empty-state">Tidak ada absensi pada tanggal ini.</div>';
       return;
     }
-    $('monitor-content').innerHTML = '<div class="att-list">' + items.map(renderAttCard).join('') + '</div>';
+    $('monitor-content').innerHTML =
+      '<div class="att-list">' + items.map(renderAttCard).join('') + '</div>';
   }).catch(function(e){
-    $('monitor-content').innerHTML = '<div class="error-box"><strong>Gagal memuat:</strong> ' + esc(e.message) + '</div>';
+    $('monitor-content').innerHTML =
+      '<div class="error-box"><strong>Gagal memuat:</strong> ' + esc(e.message) + '</div>';
   });
 }
+
 
 /* ================= APPROVAL GABUNGAN ================= */
 
