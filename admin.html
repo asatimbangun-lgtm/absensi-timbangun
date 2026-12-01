@@ -20,6 +20,8 @@
   .admin-tabs::-webkit-scrollbar{display:none;}
   .admin-tab { padding:8px 14px; border:none; background:transparent; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; border-radius:6px; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
   .admin-tab:active{background:#e2e8f0;}
+  .admin-tab.active{background:#1e3a5f;color:#fff;}
+
   .tab-badge{display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;margin-left:6px;min-width:18px;text-align:center;}
 
   .admin-main { padding:12px; max-width:1200px; margin:0 auto; }
@@ -81,7 +83,6 @@
   .badge-red{background:#fee2e2;color:#991b1b;}
   .badge-blue{background:#dbeafe;color:#1d4ed8;}
 
-  /* Kartu approval (gabungan) */
   .ap-list{display:flex;flex-direction:column;gap:10px;}
   .ap-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:4px solid #cbd5e1;}
   .ap-card.pending{border-left-color:#f59e0b;}
@@ -99,13 +100,11 @@
   .ap-actions{display:flex;gap:8px;margin-top:6px;}
   .ap-decided{font-size:12px;color:#64748b;margin-top:6px;padding-top:8px;border-top:1px dashed #e2e8f0;}
 
-  /* Proyek */
   .br-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
   .br-name{font-weight:700;font-size:15px;color:#0f172a;}
   .br-meta{font-size:12px;color:#64748b;margin:4px 0 8px;}
   .br-actions{display:flex;gap:8px;flex-wrap:wrap;}
 
-  /* Karyawan */
   .emp-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
   .emp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
   .emp-name{font-weight:700;font-size:15px;color:#0f172a;}
@@ -124,7 +123,6 @@
   .form-grid input,.form-grid select{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;}
   .detail-msg{font-size:12px;color:#64748b;}
 
-  /* Hari libur */
   .hol-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
   .hol-date{font-weight:700;font-size:14px;color:#1e3a5f;}
   .hol-name{font-size:13px;color:#334155;}
@@ -140,7 +138,6 @@
   .photo-modal img{max-width:85vw;max-height:75vh;object-fit:contain;border-radius:4px;}
   .photo-close{padding:8px 16px;background:#1e3a5f;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;align-self:flex-end;}
 
-  /* Modal keputusan */
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1100;align-items:center;justify-content:center;padding:16px;}
   .modal-overlay.show{display:flex;}
   .modal-box{background:#fff;border-radius:14px;padding:18px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);}
@@ -154,6 +151,24 @@
   .toast.info{background:#1e3a5f;}
   .toast.success{background:#10b981;}
   .toast.error{background:#dc2626;}
+
+  /* ================= MODE READ-ONLY (CEO) ================= */
+  body.read-only .emp-actions,
+  body.read-only .br-actions,
+  body.read-only .ap-actions,
+  body.read-only #br-add,
+  body.read-only #emp-add,
+  body.read-only #hol-add,
+  body.read-only #pos-new-add,
+  body.read-only #holiday-add-form,
+  body.read-only [data-pos-remove],
+  body.read-only [data-hol-remove] {
+    display: none !important;
+  }
+
+  body.read-only #positions-content .card.att-card {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -175,6 +190,7 @@
   <button class="admin-tab" data-tab="employees">Karyawan</button>
   <button class="admin-tab" data-tab="positions">Jabatan</button>
   <button class="admin-tab" data-tab="holidays">Hari Libur</button>
+  <button class="admin-tab" data-tab="report">Laporan</button>
 </nav>
 
 <main class="admin-main">
@@ -209,7 +225,7 @@
     <div id="monitor-content" class="empty-state">Memuat...</div>
   </section>
 
-  <!-- APPROVAL GABUNGAN: IZIN + CUTI + LEMBUR -->
+  <!-- APPROVAL -->
   <section class="admin-section" id="tab-approvals">
     <div class="section-head">
       <h2>Approval</h2>
@@ -292,7 +308,7 @@
         <button id="hol-refresh" class="btn-primary">Muat</button>
       </div>
     </div>
-    <div class="card att-card" style="margin-bottom:12px;">
+    <div class="card att-card" id="holiday-add-form" style="margin-bottom:12px;">
       <div class="form-grid" style="grid-template-columns:1fr 2fr auto;align-items:end;">
         <div><label>Tanggal</label><input type="date" id="hol-date"></div>
         <div><label>Nama liburan</label><input type="text" id="hol-name" placeholder="Contoh: Idul Fitri"></div>
@@ -303,11 +319,54 @@
     <div id="holidays-content" class="empty-state">Memuat...</div>
   </section>
 
+  <!-- LAPORAN (SUPERADMIN ONLY) -->
+  <section class="admin-section" id="tab-report">
+    <div class="section-head">
+      <h2>Unduh Laporan Absensi</h2>
+    </div>
+    <div class="card att-card" style="margin-bottom:12px;">
+      <div class="form-grid" style="grid-template-columns:2fr 1fr 1fr;align-items:end;">
+        <div>
+          <label>Karyawan</label>
+          <select id="report-employee"><option value="">Memuat...</option></select>
+        </div>
+        <div>
+          <label>Tahun</label>
+          <input type="number" id="report-year" min="2020" max="2100">
+        </div>
+        <div>
+          <label>Bulan</label>
+          <select id="report-month">
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+      </div>
+      <div class="inline-form" style="margin-top:12px;">
+        <button id="report-download" class="btn-green">📥 Download CSV</button>
+      </div>
+      <p class="detail-msg">
+        Laporan berisi semua tanggal dalam bulan terpilih, termasuk tanggal tanpa absensi.
+        File CSV bisa dibuka langsung di Excel atau Google Sheets.
+      </p>
+    </div>
+    <div id="report-preview" class="empty-state" style="display:none;"></div>
+  </section>
+
 </main>
 
 <div id="photo-overlay" class="photo-overlay"></div>
 
-<!-- Modal keputusan ACC/TOLAK -->
 <div id="decision-overlay" class="modal-overlay">
   <div class="modal-box">
     <h3 id="decision-title">Keputusan</h3>
@@ -321,7 +380,6 @@
   </div>
 </div>
 
-<!-- Modal form proyek -->
 <div id="branch-overlay" class="modal-overlay">
   <div class="modal-box">
     <h3 id="branch-title">Proyek Baru</h3>
@@ -339,7 +397,6 @@
   </div>
 </div>
 
-<!-- Modal form karyawan baru -->
 <div id="emp-overlay" class="modal-overlay">
   <div class="modal-box">
     <h3>Karyawan Baru</h3>
@@ -366,6 +423,6 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="admin.js?v=8"></script>
+<script src="admin.js?v=9"></script>
 </body>
 </html>
