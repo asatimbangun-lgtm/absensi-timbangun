@@ -20,7 +20,7 @@
   .admin-tabs::-webkit-scrollbar{display:none;}
   .admin-tab { padding:8px 14px; border:none; background:transparent; font-size:13px; font-weight:600; color:#64748b; cursor:pointer; border-radius:6px; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
   .admin-tab:active{background:#e2e8f0;}
-  .admin-tab.active{background:#1e3a5f;color:#fff;}
+  .tab-badge{display:inline-block;background:#ef4444;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 6px;margin-left:6px;min-width:18px;text-align:center;}
 
   .admin-main { padding:12px; max-width:1200px; margin:0 auto; }
   .admin-section{display:none;}
@@ -170,7 +170,7 @@
 <nav class="admin-tabs" id="admin-tabs">
   <button class="admin-tab active" data-tab="beranda">Beranda</button>
   <button class="admin-tab" data-tab="monitor">Monitor</button>
-  <button class="admin-tab" data-tab="approvals">Approval</button>
+  <button class="admin-tab" data-tab="approvals">Approval<span id="approval-badge" class="tab-badge" style="display:none;">0</span></button>
   <button class="admin-tab" data-tab="branches">Proyek</button>
   <button class="admin-tab" data-tab="employees">Karyawan</button>
   <button class="admin-tab" data-tab="positions">Jabatan</button>
