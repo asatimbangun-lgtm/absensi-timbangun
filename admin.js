@@ -511,36 +511,41 @@ function loadLaporan() {
     return;
   }
 
-  renderLoading(container, 'Mengambil laporan...');
+  renderLoading(container, 'Mengambil laporan ' + from + ' s/d ' + to + '...');
 
-  api('getAttendanceReport', { from: from, to: to })
+  // PERUBAHAN: getAttendanceReport -> getAttendanceReportRange
+  api('getAttendanceReportRange', { from: from, to: to })
     .then(function (data) {
       state.loaded.laporan = true;
 
       var list = normalizeAttendanceList(data);
       var items = list.map(function (row) {
-        if (row && row.attendance) return mapAttendanceEntry(row);
         return {
+          date: String(row.date || row.attendanceDate || ''),
           employeeId: String(row.employeeId || ''),
           employeeName: String(row.employeeName || row.employeeNameSnapshot || '—'),
-          branchName: String(row.branchName || row.checkInBranchName || ''),
-          checkInTime: row.checkInTime || '',
-          checkOutTime: row.checkOutTime || '',
+          branchName: String(row.branchName || row.checkInBranchName || row.checkInBranchNameSnapshot || ''),
+          checkInTime: String(row.checkInTime || ''),
+          checkOutTime: String(row.checkOutTime || ''),
           lateMinutes: Number(row.lateMinutes) || 0,
           earlyLeaveMinutes: Number(row.earlyLeaveMinutes) || 0,
           overtimeMinutes: Number(row.overtimeMinutes) || 0,
           overtimeApprovalStatus: String(row.overtimeApprovalStatus || ''),
           attendanceStatus: String(row.attendanceStatus || ''),
-          date: String(row.date || row.attendanceDate || ''),
           checkOutReason: String(row.checkOutReason || '')
         };
+      });
+
+      items = items.filter(function (it) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(it.date);
       });
 
       state.cache.laporanItems = items;
       state.cache.laporanRange = from + ' s/d ' + to;
 
       if (!items.length) {
-        renderEmpty(container, 'Tidak ada data pada rentang ' + from + ' s/d ' + to + '.');
+        renderEmpty(container,
+          'Tidak ada data absensi pada rentang ' + from + ' s/d ' + to + '.');
         return;
       }
 
@@ -549,12 +554,21 @@ function loadLaporan() {
     })
     .catch(function (e) {
       if (isAuthError(e)) { redirectToLogin(); return; }
-      renderError(container,
-        'Gagal memuat laporan: ' + e.message +
-        '. Pastikan endpoint getAttendanceReport tersedia dan parameter from/to diterima backend.');
+
+      var hint = '';
+      if (e.code === 'NOT_FOUND') {
+        hint = ' Route getAttendanceReportRange belum terdaftar di Code.gs.';
+      } else if (e.code === 'VALIDATION') {
+        hint = ' Periksa format tanggal: YYYY-MM-DD.';
+      } else if (e.code === 'TIMEOUT') {
+        hint = ' Backend lambat. Coba rentang lebih pendek.';
+      }
+
+      renderError(container, 'Gagal memuat laporan: ' + e.message + '.' + hint);
       console.error('[laporan]', e);
     });
 }
+
 
 function renderLaporanTable(items, from, to) {
   var head = ['Tanggal', 'Nama', 'Proyek', 'Masuk', 'Pulang',
