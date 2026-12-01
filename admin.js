@@ -966,6 +966,91 @@ function refreshDetail() {
   toggleEmployeeDetail(state.detailEmployeeId);
 }
 
+/* ================= NORMALISASI ABSENSI ================= */
+
+function normalizeAttendanceRow_(raw) {
+  if (!raw) return null;
+
+  if (raw.attendance !== undefined) {
+    var a = raw.attendance;
+    if (!a) {
+      return {
+        employeeName: raw.employeeName,
+        overallStatus: raw.overallStatus || 'ABSENT',
+        checkInTime: '', checkOutTime: '',
+        checkInPhotoFileId: '', checkOutPhotoFileId: '',
+        checkInBranchName: '',
+        lateMinutes: 0, overtimeMinutes: 0,
+        overtimeApprovalStatus: 'NONE'
+      };
+    }
+    return {
+      employeeName: raw.employeeName || a.employeeName,
+      overallStatus: raw.overallStatus || a.attendanceStatus,
+      checkInTime: (a.checkIn && a.checkIn.time) || '',
+      checkOutTime: (a.checkOut && a.checkOut.time) || '',
+      checkInPhotoFileId: (a.checkIn && a.checkIn.photoFileId) || '',
+      checkOutPhotoFileId: (a.checkOut && a.checkOut.photoFileId) || '',
+      checkInBranchName: (a.checkIn && a.checkIn.branchName) || '',
+      lateMinutes: Number(a.lateMinutes) || 0,
+      overtimeMinutes: Number(a.overtimeMinutes) || 0,
+      overtimeApprovalStatus: a.overtimeApprovalStatus || 'NONE'
+    };
+  }
+
+  return {
+    employeeName: raw.employeeNameSnapshot || raw.employeeName,
+    overallStatus: raw.attendanceStatus,
+    checkInTime: raw.checkInTime,
+    checkOutTime: raw.checkOutTime,
+    checkInPhotoFileId: raw.checkInPhotoFileId,
+    checkOutPhotoFileId: raw.checkOutPhotoFileId,
+    checkInBranchName: raw.checkInBranchName,
+    lateMinutes: Number(raw.lateMinutes) || 0,
+    overtimeMinutes: Number(raw.overtimeMinutes) || 0,
+    overtimeApprovalStatus: raw.overtimeApprovalStatus || 'NONE'
+  };
+}
+
+function labelForStatus_(s) {
+  var map = {
+    'PRESENT': 'Hadir',
+    'LATE': 'Telat',
+    'EARLY_LEAVE': 'Pulang Awal',
+    'LATE_AND_EARLY_LEAVE': 'Telat & Pulang Awal',
+    'CHECKED_IN': 'Sudah Masuk',
+    'ABSENT': 'Belum Absen'
+  };
+  return map[s] || s || 'Belum Absen';
+}
+
+function badgeClassForStatus_(s) {
+  if (s === 'PRESENT') return 'badge-ok';
+  if (s === 'CHECKED_IN') return 'badge-blue';
+  if (s === 'ABSENT') return 'badge-red';
+  if (s === 'LATE' || s === 'EARLY_LEAVE' || s === 'LATE_AND_EARLY_LEAVE') return 'badge-warn';
+  return 'badge-neutral';
+}
+
+function loadApprovalBadge() {
+  Promise.all([
+    api('listLeaveRequests', { status: 'PENDING' }),
+    api('listPermissionRequests', { status: 'PENDING' }),
+    api('listOvertimeRequests', { status: 'PENDING' })
+  ]).then(function (results) {
+    var total = 0;
+    results.forEach(function (r) { total += itemsOf(r).length; });
+    var badge = $('approval-badge');
+    if (!badge) return;
+    if (total > 0) {
+      badge.textContent = total;
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  }).catch(function () { /* diamkan */ });
+}
+
 /* ================= INIT ================= */
 
 document.addEventListener('DOMContentLoaded', init);
