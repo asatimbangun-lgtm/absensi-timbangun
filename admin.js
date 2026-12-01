@@ -129,12 +129,21 @@ function init() {
 
   api('me', {}).then(function(me){
     state.me = me;
-    if (me.systemRole !== 'SUPERADMIN') {
-      document.body.innerHTML =
-        '<div style="padding:40px;text-align:center;color:#64748b;">' +
-        'Hanya SUPERADMIN yang boleh membuka panel ini.</div>';
-      return;
-    }
+   if (me.systemRole !== 'SUPERADMIN' && me.systemRole !== 'CEO') {
+  document.body.innerHTML =
+    '<div style="padding:40px;text-align:center;color:#64748b;">' +
+    'Hanya SUPERADMIN dan CEO yang boleh membuka panel ini.</div>';
+  return;
+}
+
+// Aktifkan mode read-only untuk CEO
+if (me.systemRole === 'CEO') {
+  document.body.classList.add('read-only');
+
+  // Sembunyikan tab Laporan (khusus SUPERADMIN)
+  var reportTab = document.querySelector('[data-tab="report"]');
+  if (reportTab) reportTab.style.display = 'none';
+}
     $('admin-user-name').textContent = me.employeeName;
     $('admin-user-role').textContent = me.systemRole;
     afterLogin();
