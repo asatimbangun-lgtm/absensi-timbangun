@@ -252,22 +252,53 @@ function loadDashboard() {
   });
 }
 
-function renderAttCard(r) {
+function renderAttCard(raw) {
+  var r = normalizeAttendanceRow_(raw);
+  if (!r) return '';
+
   var btns = [];
-  if (r.checkInPhotoFileId) btns.push('<button class="photo-btn" data-photo="' + esc(r.checkInPhotoFileId) + '">Foto Masuk</button>');
-  if (r.checkOutPhotoFileId) btns.push('<button class="photo-btn" data-photo="' + esc(r.checkOutPhotoFileId) + '">Foto Pulang</button>');
+  if (r.checkInPhotoFileId) {
+    btns.push('<button class="photo-btn" data-photo="' + esc(r.checkInPhotoFileId) + '">Foto Masuk</button>');
+  }
+  if (r.checkOutPhotoFileId) {
+    btns.push('<button class="photo-btn" data-photo="' + esc(r.checkOutPhotoFileId) + '">Foto Pulang</button>');
+  }
   var photos = btns.length ? '<div class="att-photos">' + btns.join('') + '</div>' : '';
+
+  var overtimeHtml = '';
+  if (r.overtimeMinutes > 0) {
+    var otLabel = r.overtimeApprovalStatus === 'APPROVED' ? 'disetujui'
+                : r.overtimeApprovalStatus === 'REJECTED' ? 'ditolak'
+                : 'menunggu';
+    overtimeHtml =
+      '<div class="att-time">' +
+      '<span class="att-label">Lembur</span>' +
+      '<span class="att-val ap-min">' + fmtDuration(r.overtimeMinutes) +
+      ' <small>(' + otLabel + ')</small></span>' +
+      '</div>';
+  }
+
+  // Bagian Badge Status (Hadir/Telat/Belum Absen)
   return '<div class="att-card">' +
-    '<div class="att-card-head"><span class="att-name">' + esc(r.employeeNameSnapshot || r.employeeName || '—') + '</span>' +
-    (r.attendanceStatus ? '<span class="badge ' + (r.attendanceStatus === 'HADIR' || r.attendanceStatus === 'PRESENT' ? 'badge-ok' : 'badge-neutral') + '">' + esc(r.attendanceStatus) + '</span>' : '') +
+    '<div class="att-card-head">' +
+      '<span class="att-name">' + esc(r.employeeName || '—') + '</span>' +
+      '<span class="badge ' + badgeClassForStatus_(r.overallStatus) + '">' +
+      esc(labelForStatus_(r.overallStatus)) + '</span>' +
     '</div>' +
-    '<div class="att-branch">' + esc(r.checkInBranchNameSnapshot || r.branchName || '') + '</div>' +
+    '<div class="att-branch">' + esc(r.checkInBranchName || '') + '</div>' +
     '<div class="att-times">' +
-    '<div class="att-time"><span class="att-label">Masuk</span><span class="att-val">' + fmtTime(r.checkInTime) + '</span></div>' +
-    '<div class="att-time"><span class="att-label">Pulang</span><span class="att-val">' + fmtTime(r.checkOutTime) + '</span></div>' +
-    (r.lateMinutes != null ? '<div class="att-time"><span class="att-label">Telat</span><span class="att-val ' + (Number(r.lateMinutes) > 0 ? 'ap-min' : '') + '">' + esc(r.lateMinutes) + ' mnt</span></div>' : '') +
+      '<div class="att-time"><span class="att-label">Masuk</span>' +
+        '<span class="att-val">' + fmtTime(r.checkInTime) + '</span></div>' +
+      '<div class="att-time"><span class="att-label">Pulang</span>' +
+        '<span class="att-val">' + fmtTime(r.checkOutTime) + '</span></div>' +
+      (r.lateMinutes > 0
+        ? '<div class="att-time"><span class="att-label">Telat</span>' +
+          '<span class="att-val ap-min">' + r.lateMinutes + ' mnt</span></div>'
+        : '') +
+      overtimeHtml +
     '</div>' + photos + '</div>';
 }
+
 
 /* ================= MONITOR ================= */
 
@@ -1001,14 +1032,32 @@ function normalizeAttendanceRow_(raw) {
         overtimeApprovalStatus: 'NONE'
       };
     }
+    
+    // Membaca jam masuk (mendukung format nested & flat)
+    var checkIn = '';
+    if (a.checkIn && a.checkIn.time) checkIn = a.checkIn.time;
+    else if (a.checkInTime) checkIn = a.checkInTime;
+
+    // Membaca jam pulang
+    var checkOut = '';
+    if (a.checkOut && a.checkOut.time) checkOut = a.checkOut.time;
+    else if (a.checkOutTime) checkOut = a.checkOutTime;
+
+    // Membaca foto
+    var photoIn = (a.checkIn && a.checkIn.photoFileId) || a.checkInPhotoFileId || '';
+    var photoOut = (a.checkOut && a.checkOut.photoFileId) || a.checkOutPhotoFileId || '';
+
+    // Membaca nama proyek
+    var branch = (a.checkIn && a.checkIn.branchName) || a.checkInBranchName || '';
+
     return {
-      employeeName: raw.employeeName || a.employeeName,
-      overallStatus: raw.overallStatus || a.attendanceStatus,
-      checkInTime: (a.checkIn && a.checkIn.time) || '',
-      checkOutTime: (a.checkOut && a.checkOut.time) || '',
-      checkInPhotoFileId: (a.checkIn && a.checkIn.photoFileId) || '',
-      checkOutPhotoFileId: (a.checkOut && a.checkOut.photoFileId) || '',
-      checkInBranchName: (a.checkIn && a.checkIn.branchName) || '',
+      employeeName: raw.employeeName || a.employeeName || '—',
+      overallStatus: raw.overallStatus || a.attendanceStatus || 'ABSENT',
+      checkInTime: checkIn,
+      checkOutTime: checkOut,
+      checkInPhotoFileId: photoIn,
+      checkOutPhotoFileId: photoOut,
+      checkInBranchName: branch,
       lateMinutes: Number(a.lateMinutes) || 0,
       overtimeMinutes: Number(a.overtimeMinutes) || 0,
       overtimeApprovalStatus: a.overtimeApprovalStatus || 'NONE'
