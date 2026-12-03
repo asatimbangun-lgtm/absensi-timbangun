@@ -3,124 +3,121 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel - ABSEN TIM BANGUN 3.0</title>
+<title>Admin Panel · ABSEN TIM BANGUN 3.0</title>
 <style>
-  :root{--p:#1e3a8a;--ph:#1e40af;--d:#ef4444;--s:#10b981;--w:#f59e0b;--bg:#f1f5f9;--card:#fff;--txt:#1e293b;--mut:#64748b;--bd:#e2e8f0}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-  body{background:var(--bg);color:var(--txt);min-height:100vh}
-  .navbar{background:#fff;display:flex;align-items:center;overflow-x:auto;border-bottom:1px solid var(--bd);padding:0 1rem;position:sticky;top:0;z-index:50}
-  .nav-item{padding:.85rem 1.15rem;font-size:.875rem;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s;user-select:none}
-  .nav-item:hover{color:var(--txt);background:var(--bg)}
-  .nav-item.active{color:var(--p);border-bottom-color:var(--p);font-weight:600}
-  .navbar-right{margin-left:auto;display:flex;align-items:center;gap:.5rem;padding-left:1rem;flex-shrink:0}
-  .user-badge{font-size:.8rem;color:var(--mut);white-space:nowrap}
-  .user-badge b{color:var(--txt)}
-  .container{max-width:1200px;margin:2rem auto;padding:0 1rem}
-  .tab-content{display:none}
-  .tab-content.active{display:block}
-  .card{background:var(--card);border-radius:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1.5rem;margin-bottom:1.5rem}
-  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:1rem;flex-wrap:wrap}
-  .card-header h3{font-size:1rem;font-weight:600}
-  .fg{margin-bottom:.75rem}
-  .fg label{display:block;font-size:.8rem;font-weight:500;color:var(--mut);margin-bottom:.25rem}
-  .fc{width:100%;padding:.5rem .75rem;border:1px solid var(--bd);border-radius:.5rem;font-size:.875rem;background:#fff;font-family:inherit}
-  .fc:focus{outline:2px solid var(--p);outline-offset:-1px}
-  .fr{display:flex;gap:1rem;flex-wrap:wrap}
-  .fr>.fg{flex:1;min-width:200px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;padding:.5rem 1rem;border:none;border-radius:.5rem;font-size:.875rem;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit}
-  .btn-primary{background:var(--p);color:#fff}
-  .btn-primary:hover{background:var(--ph)}
-  .btn-danger{background:var(--d);color:#fff}
-  .btn-danger:hover{background:#dc2626}
-  .btn-success{background:var(--s);color:#fff}
-  .btn-success:hover{background:#059669}
-  .btn-outline{background:transparent;border:1px solid var(--bd);color:var(--txt)}
-  .btn-outline:hover{background:var(--bg)}
-  .btn-sm{padding:.3rem .55rem;font-size:.75rem}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .tw{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.875rem}
-  th,td{padding:.75rem;text-align:left;border-bottom:1px solid var(--bd)}
-  th{color:var(--mut);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;background:#f8fafc}
-  tr:hover td{background:#f8fafc}
-  .empty td{text-align:center;color:var(--mut);padding:2rem;font-style:italic}
-  .badge{display:inline-block;padding:.125rem .5rem;border-radius:9999px;font-size:.7rem;font-weight:600;text-transform:uppercase}
-  .badge-on,.badge-hadir,.badge-present,.badge-approved{background:#dcfce7;color:#166534}
-  .badge-off,.badge-rejected,.badge-absent{background:#fee2e2;color:#991b1b}
-  .badge-pending,.badge-late{background:#fef3c7;color:#92400e}
-  .badge-info{background:#dbeafe;color:#1e40af}
-  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.25rem}
-  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.25rem}
-  .stat{background:#fff;border-radius:.75rem;padding:1rem 1.25rem;border-left:4px solid var(--p);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  .stat.green{border-left-color:var(--s)}
-  .stat.red{border-left-color:var(--d)}
-  .stat.yellow{border-left-color:var(--w)}
-  .stat-label{font-size:.75rem;text-transform:uppercase;color:var(--mut);font-weight:600;letter-spacing:.05em;margin-bottom:.5rem}
-  .stat-value{font-size:1.75rem;font-weight:700}
-  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);justify-content:center;align-items:flex-start;padding:2rem 1rem;z-index:999;overflow-y:auto}
-  .modal-overlay.active{display:flex}
-  .modal{background:#fff;border-radius:1rem;width:100%;max-width:640px;padding:1.5rem;box-shadow:0 20px 25px -5px rgba(0,0,0,.1);margin:auto}
-  .modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:.75rem;margin-bottom:1.25rem}
-  .modal-header h2{font-size:1.125rem;font-weight:600}
-  .close-btn{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--mut);line-height:1}
-  .section-title{font-size:.85rem;font-weight:600;color:var(--p);border-bottom:1px dashed var(--bd);padding-bottom:.25rem;margin:1.25rem 0 .75rem}
-  .list-item{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid #f1f5f9;gap:.5rem}
-  .list-item:last-child{border-bottom:none}
-  .list-item span{font-size:.875rem}
-  .flex-gap{display:flex;gap:.75rem;flex-wrap:wrap}
-  .flex-1{flex:1;min-width:150px}
-  .toast-container{position:fixed;top:80px;right:1rem;z-index:10000;display:flex;flex-direction:column;gap:.5rem}
-  .toast{background:#1e293b;color:#fff;padding:.75rem 1rem;border-radius:.5rem;font-size:.85rem;box-shadow:0 10px 15px -3px rgba(0,0,0,.1);max-width:320px}
-  .toast.success{background:#059669}
-  .toast.error{background:#dc2626}
-  .loading{text-align:center;color:var(--mut);padding:1.5rem;font-size:.85rem}
-  .login-overlay{display:none;position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a,#3b82f6);justify-content:center;align-items:center;z-index:500;padding:1rem}
-  .login-overlay.active{display:flex}
-  .login-box{background:#fff;border-radius:1rem;padding:2rem;width:100%;max-width:420px;box-shadow:0 25px 50px -12px rgba(0,0,0,.25)}
-  .login-box h2{font-size:1.5rem;color:var(--p);margin-bottom:.5rem;text-align:center}
-  .login-box p.subtitle{color:var(--mut);font-size:.85rem;text-align:center;margin-bottom:1.5rem}
-  .setup-section{background:#f8fafc;border:1px solid var(--bd);border-radius:.5rem;padding:.75rem;margin-bottom:1rem}
-  .setup-section summary{cursor:pointer;font-size:.85rem;font-weight:500;color:var(--mut);user-select:none}
-  .setup-section[open] summary{margin-bottom:.75rem}
-  .error-msg{color:var(--d);font-size:.85rem;margin-top:.75rem;min-height:1.2em;text-align:center}
-  .activity-list{list-style:none}
-  .activity-list li{padding:.6rem 0;border-bottom:1px solid var(--bd);font-size:.85rem;display:flex;justify-content:space-between;gap:.75rem}
-  .activity-list li:last-child{border-bottom:none}
-  .activity-list small{color:var(--mut)}
-  .row-actions{display:flex;gap:.4rem;flex-wrap:wrap}
-  .filter-bar{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;align-items:flex-end}
-  .filter-bar .fg{margin:0;min-width:160px}
+:root{--p:#1e3a8a;--ph:#1e40af;--d:#ef4444;--s:#10b981;--w:#f59e0b;--bg:#f1f5f9;--card:#fff;--txt:#1e293b;--mut:#64748b;--bd:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* Loading screen */
+.loading-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a8a,#3b82f6);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:1000;color:#fff;gap:1.5rem}
+.spinner{width:48px;height:48px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-screen p{font-size:.95rem;opacity:.9}
+.loading-screen.error{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
+
+/* Navbar */
+.navbar{background:#fff;display:flex;align-items:center;overflow-x:auto;border-bottom:1px solid var(--bd);padding:0 1rem;position:sticky;top:0;z-index:50}
+.nav-item{padding:.85rem 1.15rem;font-size:.875rem;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s;user-select:none}
+.nav-item:hover{color:var(--txt);background:var(--bg)}
+.nav-item.active{color:var(--p);border-bottom-color:var(--p);font-weight:600}
+.navbar-right{margin-left:auto;display:flex;align-items:center;gap:.5rem;padding-left:1rem;flex-shrink:0}
+.user-badge{font-size:.8rem;color:var(--mut);white-space:nowrap}
+.user-badge b{color:var(--txt)}
+
+/* Layout */
+.container{max-width:1200px;margin:2rem auto;padding:0 1rem}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:var(--card);border-radius:.75rem;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1.5rem;margin-bottom:1.5rem}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:1rem;flex-wrap:wrap}
+.card-header h3{font-size:1rem;font-weight:600}
+
+/* Forms */
+.fg{margin-bottom:.75rem}
+.fg label{display:block;font-size:.8rem;font-weight:500;color:var(--mut);margin-bottom:.25rem}
+.fc{width:100%;padding:.5rem .75rem;border:1px solid var(--bd);border-radius:.5rem;font-size:.875rem;background:#fff;font-family:inherit}
+.fc:focus{outline:2px solid var(--p);outline-offset:-1px}
+.fr{display:flex;gap:1rem;flex-wrap:wrap}
+.fr>.fg{flex:1;min-width:200px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;padding:.5rem 1rem;border:none;border-radius:.5rem;font-size:.875rem;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit}
+.btn-primary{background:var(--p);color:#fff}
+.btn-primary:hover{background:var(--ph)}
+.btn-danger{background:var(--d);color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-success{background:var(--s);color:#fff}
+.btn-success:hover{background:#059669}
+.btn-outline{background:transparent;border:1px solid var(--bd);color:var(--txt)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:.3rem .55rem;font-size:.75rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{padding:.75rem;text-align:left;border-bottom:1px solid var(--bd)}
+th{color:var(--mut);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;background:#f8fafc}
+tr:hover td{background:#f8fafc}
+.empty td{text-align:center;color:var(--mut);padding:2rem;font-style:italic}
+
+/* Badges */
+.badge{display:inline-block;padding:.125rem .5rem;border-radius:9999px;font-size:.7rem;font-weight:600;text-transform:uppercase}
+.badge-on,.badge-hadir,.badge-present,.badge-approved{background:#dcfce7;color:#166534}
+.badge-off,.badge-rejected,.badge-absent{background:#fee2e2;color:#991b1b}
+.badge-pending,.badge-late{background:#fef3c7;color:#92400e}
+.badge-info{background:#dbeafe;color:#1e40af}
+
+/* Stats */
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.25rem}
+.stat{background:#fff;border-radius:.75rem;padding:1rem 1.25rem;border-left:4px solid var(--p);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat.green{border-left-color:var(--s)}
+.stat.red{border-left-color:var(--d)}
+.stat.yellow{border-left-color:var(--w)}
+.stat-label{font-size:.75rem;text-transform:uppercase;color:var(--mut);font-weight:600;letter-spacing:.05em;margin-bottom:.5rem}
+.stat-value{font-size:1.75rem;font-weight:700}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);justify-content:center;align-items:flex-start;padding:2rem 1rem;z-index:999;overflow-y:auto}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;border-radius:1rem;width:100%;max-width:640px;padding:1.5rem;box-shadow:0 20px 25px -5px rgba(0,0,0,.1);margin:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:.75rem;margin-bottom:1.25rem}
+.modal-header h2{font-size:1.125rem;font-weight:600}
+.close-btn{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--mut);line-height:1}
+.section-title{font-size:.85rem;font-weight:600;color:var(--p);border-bottom:1px dashed var(--bd);padding-bottom:.25rem;margin:1.25rem 0 .75rem}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid #f1f5f9;gap:.5rem}
+.list-item:last-child{border-bottom:none}
+.list-item span{font-size:.875rem}
+.flex-gap{display:flex;gap:.75rem;flex-wrap:wrap}
+.flex-1{flex:1;min-width:150px}
+
+/* Toast */
+.toast-container{position:fixed;top:80px;right:1rem;z-index:10000;display:flex;flex-direction:column;gap:.5rem}
+.toast{background:#1e293b;color:#fff;padding:.75rem 1rem;border-radius:.5rem;font-size:.85rem;box-shadow:0 10px 15px -3px rgba(0,0,0,.1);max-width:320px;animation:sIn .2s ease}
+.toast.success{background:#059669}
+.toast.error{background:#dc2626}
+@keyframes sIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Activity */
+.activity-list{list-style:none}
+.activity-list li{padding:.6rem 0;border-bottom:1px solid var(--bd);font-size:.85rem;display:flex;justify-content:space-between;gap:.75rem}
+.activity-list li:last-child{border-bottom:none}
+.activity-list small{color:var(--mut)}
+
+.loading{text-align:center;color:var(--mut);padding:1.5rem;font-size:.85rem}
+.filter-bar{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;align-items:flex-end}
+.filter-bar .fg{margin:0;min-width:160px}
+.row-actions{display:flex;gap:.4rem;flex-wrap:wrap}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div class="login-overlay" id="login-overlay">
-  <div class="login-box">
-    <h2>Admin Panel</h2>
-    <p class="subtitle">ABSEN TIM BANGUN 3.0</p>
-    <details class="setup-section" id="setup-section">
-      <summary>⚙️ Pengaturan Koneksi</summary>
-      <div class="fg" style="margin-top:.5rem">
-        <label>Web App URL (/exec)</label>
-        <input type="text" id="setup-api-url" class="fc" placeholder="https://script.google.com/macros/s/.../exec">
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="saveApiUrl()">Simpan URL</button>
-    </details>
-    <div class="fg">
-      <label>Username</label>
-      <input type="text" id="login-username" class="fc" autocomplete="username">
-    </div>
-    <div class="fg">
-      <label>Password</label>
-      <input type="password" id="login-password" class="fc" autocomplete="current-password" onkeypress="if(event.key==='Enter')doLogin()">
-    </div>
-    <button class="btn btn-primary" style="width:100%" id="login-btn" onclick="doLogin()">Masuk</button>
-    <div class="error-msg" id="login-error"></div>
-  </div>
+<div id="loading-screen" class="loading-screen">
+  <div class="spinner"></div>
+  <p id="loading-text">Memverifikasi sesi admin…</p>
 </div>
 
-<!-- NAVBAR -->
 <nav class="navbar" id="navbar" style="display:none">
   <span class="nav-item" data-tab="beranda" onclick="switchTab('beranda')">Beranda</span>
   <span class="nav-item" data-tab="monitor" onclick="switchTab('monitor')">Monitor</span>
@@ -137,7 +134,6 @@
 
 <div class="container" id="main-container" style="display:none">
 
-  <!-- BERANDA -->
   <div id="tab-beranda" class="tab-content">
     <div class="card">
       <div class="card-header">
@@ -148,14 +144,11 @@
     </div>
   </div>
 
-  <!-- MONITOR -->
   <div id="tab-monitor" class="tab-content">
     <div class="card">
       <div class="card-header"><h3>Monitoring Absensi Harian</h3></div>
       <div class="filter-bar">
-        <div class="fg"><label>Tanggal</label>
-          <input type="date" id="monitor-date" class="fc" onchange="loadMonitor()">
-        </div>
+        <div class="fg"><label>Tanggal</label><input type="date" id="monitor-date" class="fc" onchange="loadMonitor()"></div>
         <button class="btn btn-outline btn-sm" onclick="loadMonitor()">↻ Muat Ulang</button>
       </div>
       <div class="tw"><table>
@@ -165,13 +158,9 @@
     </div>
   </div>
 
-  <!-- APPROVAL -->
   <div id="tab-approval" class="tab-content">
     <div class="card">
-      <div class="card-header">
-        <h3>Persetujuan Lembur</h3>
-        <button class="btn btn-outline btn-sm" onclick="loadApproval()">↻ Refresh</button>
-      </div>
+      <div class="card-header"><h3>Persetujuan Lembur</h3><button class="btn btn-outline btn-sm" onclick="loadApproval()">↻ Refresh</button></div>
       <div class="tw"><table>
         <thead><tr><th>Karyawan</th><th>Tanggal</th><th>Durasi</th><th>Alasan</th><th>Aksi</th></tr></thead>
         <tbody id="tabel-approval-ot"><tr class="empty"><td colspan="5">Memuat…</td></tr></tbody>
@@ -193,16 +182,15 @@
     </div>
   </div>
 
-  <!-- KARYAWAN -->
   <div id="tab-karyawan" class="tab-content">
     <div class="card">
       <div class="card-header"><h3>Tambah Karyawan</h3></div>
       <div class="fr">
-        <div class="fg"><label>Nama Lengkap</label><input type="text" id="kar-nama" class="fc"></div>
-        <div class="fg"><label>Username</label><input type="text" id="kar-username" class="fc" placeholder="3-32 huruf/angka"></div>
+        <div class="fg"><label>Nama Lengkap</label><input type="text" id="kar-nama" class="fc" placeholder="Nama sesuai KTP"></div>
+        <div class="fg"><label>Username</label><input type="text" id="kar-username" class="fc" placeholder="3-32 huruf/angka/titik"></div>
       </div>
       <div class="fr">
-        <div class="fg"><label>No. HP</label><input type="text" id="kar-hp" class="fc" placeholder="08..."></div>
+        <div class="fg"><label>No. HP</label><input type="text" id="kar-hp" class="fc" placeholder="08xxxxxxxxxx"></div>
         <div class="fg"><label>Role</label>
           <select id="kar-role" class="fc">
             <option value="EMPLOYEE">EMPLOYEE</option>
@@ -215,14 +203,10 @@
       <button class="btn btn-primary" onclick="tambahKaryawan(this)">Simpan Karyawan</button>
     </div>
     <div class="card">
-      <div class="card-header">
-        <h3>Daftar Karyawan</h3>
-        <button class="btn btn-outline btn-sm" onclick="loadKaryawan()">↻ Muat Ulang</button>
-      </div>
+      <div class="card-header"><h3>Daftar Karyawan</h3><button class="btn btn-outline btn-sm" onclick="loadKaryawan()">↻ Muat Ulang</button></div>
       <div class="filter-bar">
-        <div class="fg" style="flex:1;min-width:200px">
-          <label>Cari (nama/username)</label>
-          <input type="text" id="kar-search" class="fc" placeholder="Ketik untuk mencari..." oninput="loadKaryawan()">
+        <div class="fg" style="flex:1;min-width:200px"><label>Cari (nama / username)</label>
+          <input type="text" id="kar-search" class="fc" placeholder="Ketik untuk mencari…" oninput="loadKaryawan()">
         </div>
       </div>
       <div class="tw"><table>
@@ -232,15 +216,14 @@
     </div>
   </div>
 
-  <!-- LOKASI PROYEK -->
   <div id="tab-proyek" class="tab-content">
     <div class="card">
       <div class="card-header"><h3>Tambah Lokasi Proyek</h3></div>
       <div class="fr">
         <div class="fg" style="flex:2"><label>Nama Lokasi</label><input type="text" id="prj-nama" class="fc"></div>
-        <div class="fg"><label>Radius (m)</label><input type="number" id="prj-radius" class="fc" value="100"></div>
+        <div class="fg"><label>Radius (m)</label><input type="number" id="prj-radius" class="fc" value="100" min="10"></div>
       </div>
-      <div class="fg"><label>Alamat</label><input type="text" id="prj-alamat" class="fc"></div>
+      <div class="fg"><label>Alamat</label><input type="text" id="prj-alamat" class="fc" placeholder="Alamat lengkap"></div>
       <div class="fr">
         <div class="fg"><label>Latitude</label><input type="text" id="prj-lat" class="fc" placeholder="-6.200000"></div>
         <div class="fg"><label>Longitude</label><input type="text" id="prj-lng" class="fc" placeholder="106.816666"></div>
@@ -248,10 +231,7 @@
       <button class="btn btn-primary" onclick="tambahProyek(this)">Simpan Lokasi</button>
     </div>
     <div class="card">
-      <div class="card-header">
-        <h3>Daftar Lokasi</h3>
-        <button class="btn btn-outline btn-sm" onclick="loadProyek()">↻ Muat Ulang</button>
-      </div>
+      <div class="card-header"><h3>Daftar Lokasi</h3><button class="btn btn-outline btn-sm" onclick="loadProyek()">↻ Muat Ulang</button></div>
       <div class="tw"><table>
         <thead><tr><th>Nama</th><th>Alamat</th><th>Koordinat</th><th>Radius</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody id="tabel-proyek"><tr class="empty"><td colspan="6">Memuat…</td></tr></tbody>
@@ -259,11 +239,10 @@
     </div>
   </div>
 
-  <!-- HARI LIBUR -->
   <div id="tab-libur" class="tab-content">
     <div class="card">
       <div class="card-header"><h3>Tambah Hari Libur</h3></div>
-      <p style="color:var(--mut);font-size:.8rem;margin-bottom:1rem">Tanggal yang ditambahkan otomatis dianggap hari libur nasional.</p>
+      <p style="color:var(--mut);font-size:.8rem;margin-bottom:1rem">Tanggal ini otomatis dianggap libur nasional oleh sistem absensi.</p>
       <div class="fr">
         <div class="fg"><label>Tanggal</label><input type="date" id="libur-tanggal" class="fc"></div>
         <div class="fg" style="flex:2"><label>Keterangan</label><input type="text" id="libur-nama" class="fc" placeholder="Contoh: Idul Fitri 1446 H"></div>
@@ -271,10 +250,7 @@
       <button class="btn btn-primary" onclick="tambahHariLibur(this)">Simpan Hari Libur</button>
     </div>
     <div class="card">
-      <div class="card-header">
-        <h3>Daftar Hari Libur</h3>
-        <button class="btn btn-outline btn-sm" onclick="loadHariLibur()">↻ Muat Ulang</button>
-      </div>
+      <div class="card-header"><h3>Daftar Hari Libur</h3><button class="btn btn-outline btn-sm" onclick="loadHariLibur()">↻ Muat Ulang</button></div>
       <div class="tw"><table>
         <thead><tr><th>Tanggal</th><th>Hari</th><th>Keterangan</th><th>Aksi</th></tr></thead>
         <tbody id="tabel-libur"><tr class="empty"><td colspan="4">Memuat…</td></tr></tbody>
@@ -282,7 +258,6 @@
     </div>
   </div>
 
-  <!-- LAPORAN -->
   <div id="tab-laporan" class="tab-content">
     <div class="card">
       <div class="card-header"><h3>Laporan Absensi Bulanan</h3></div>
@@ -292,7 +267,7 @@
         <button class="btn btn-primary btn-sm" onclick="exportLaporanCsv(this)">⬇ Unduh CSV</button>
       </div>
       <div class="tw"><table>
-        <thead><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Pulang Cepat</th><th>Lembur (menit)</th><th>Nilai Hari</th></tr></thead>
+        <thead><tr><th>Karyawan</th><th>Hadir</th><th>Terlambat</th><th>Pulang Cepat</th><th>Lembur (mnt)</th><th>Nilai</th></tr></thead>
         <tbody id="tabel-laporan"><tr class="empty"><td colspan="6">Memuat…</td></tr></tbody>
       </table></div>
     </div>
@@ -300,7 +275,6 @@
 
 </div>
 
-<!-- MODAL KARYAWAN -->
 <div class="modal-overlay" id="modal-karyawan">
   <div class="modal">
     <div class="modal-header">
@@ -314,7 +288,7 @@
       <div class="fg"><label>No. HP</label><input type="text" id="edit-hp" class="fc"></div>
     </div>
     <div class="flex-gap" style="margin-top:.75rem">
-      <button class="btn btn-primary btn-sm" onclick="simpanEditKaryawan()">Simpan</button>
+      <button class="btn btn-primary btn-sm" onclick="simpanEditKaryawan()">Simpan Perubahan</button>
       <button class="btn btn-danger btn-sm" onclick="nonaktifkanKaryawan()">Nonaktifkan</button>
       <button class="btn btn-success btn-sm" onclick="aktifkanKaryawan()">Aktifkan</button>
     </div>
@@ -331,7 +305,7 @@
       <button class="btn btn-outline btn-sm" onclick="tambahJabatan()">+ Tambah</button>
     </div>
     <div id="list-jabatan" style="margin-top:.5rem"></div>
-    <div class="section-title">Lokasi Absen</div>
+    <div class="section-title">Lokasi Absen yang Diizinkan</div>
     <div class="flex-gap">
       <select id="select-lokasi" class="fc flex-1"><option value="">-- Pilih Lokasi --</option></select>
       <button class="btn btn-outline btn-sm" onclick="tambahLokasi()">+ Tambah</button>
@@ -345,618 +319,729 @@
 <div class="toast-container" id="toast-container"></div>
 
 <script>
-/* ============ STORAGE ============ */
+/* ==========================================================================
+   KONFIGURASI & SESSION MANAGEMENT
+   ========================================================================== */
+const ADM_ROLES = ['SUPERADMIN','ADMIN','CEO'];
+const REDIRECT_LOGIN = 'index.html';
+const HARI_NAMA = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
 const STORE = {
-  get apiUrl(){return localStorage.getItem('absensi_api_url')||'';},
-  set apiUrl(v){localStorage.setItem('absensi_api_url',v);},
-  get token(){return localStorage.getItem('absensi_token')||'';},
-  set token(v){localStorage.setItem('absensi_token',v);},
-  get user(){try{return JSON.parse(localStorage.getItem('absensi_user')||'null');}catch(e){return null;}},
-  set user(v){localStorage.setItem('absensi_user',JSON.stringify(v));},
-  clear(){localStorage.removeItem('absensi_token');localStorage.removeItem('absensi_user');}
+  get apiUrl() { return localStorage.getItem('absensi_api_url') || ''; },
+  get token() { return localStorage.getItem('token') || ''; },
+  get user() {
+    try { return JSON.parse(localStorage.getItem('user') || 'null'); }
+    catch(e) { return null; }
+  }
 };
 
-/* ============ HELPERS ============ */
-const EMP_PAGE = 'index.html'; // halaman karyawan
-const ADM_ROLES = ['SUPERADMIN','ADMIN','CEO'];
-const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-
-function today(){const d=new Date();return d.toISOString().slice(0,10);}
-function currentMonth(){return new Date().toISOString().slice(0,7);}
-function fmtDate(iso){if(!iso)return '-';const d=new Date(String(iso).slice(0,10)+'T00:00:00');if(isNaN(d))return iso;return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});}
-function hariName(iso){const d=new Date(String(iso).slice(0,10)+'T00:00:00');return isNaN(d)?'-':HARI[d.getDay()];}
-function esc(s){if(s===null||s===undefined)return '';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function asItems(res){if(!res)return[];if(Array.isArray(res))return res;if(Array.isArray(res.items))return res.items;return[];}
-
-function toast(msg,type='info',dur=3000){
-  const c=document.getElementById('toast-container');
-  const el=document.createElement('div');
-  el.className='toast '+type;el.textContent=msg;
-  c.appendChild(el);
-  setTimeout(()=>{el.style.opacity='0';el.style.transition='.2s';setTimeout(()=>el.remove(),250);},dur);
+function clearSessionStorage() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('user');
 }
 
-/* ============ API ============ */
-async function api(action,payload={},opts={}){
-  if(!STORE.apiUrl){showLogin('URL Web App belum diatur.');return null;}
-  try{
-    const res=await fetch(STORE.apiUrl,{
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action,token:STORE.token,payload})
+/* ==========================================================================
+   HELPERS
+   ========================================================================== */
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function today() { return new Date().toISOString().slice(0,10); }
+function currentMonth() { return new Date().toISOString().slice(0,7); }
+function fmtDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(String(iso).slice(0,10) + 'T00:00:00');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+}
+function hariName(iso) {
+  const d = new Date(String(iso).slice(0,10) + 'T00:00:00');
+  return isNaN(d) ? '-' : HARI_NAMA[d.getDay()];
+}
+function asItems(res) {
+  if (!res) return [];
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res.items)) return res.items;
+  if (Array.isArray(res.data)) return res.data;
+  return [];
+}
+function asResultArray(res) {
+  if (!res) return [];
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res.result)) return res.result;
+  if (Array.isArray(res.items)) return res.items;
+  if (Array.isArray(res.data)) return res.data;
+  return [];
+}
+
+function toast(msg, type, dur) {
+  type = type || 'info';
+  dur = dur || 3000;
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity .2s';
+    setTimeout(() => el.remove(), 250);
+  }, dur);
+}
+
+/* ==========================================================================
+   API WRAPPER
+   ========================================================================== */
+async function api(action, payload, opts) {
+  payload = payload || {};
+  opts = opts || {};
+  if (!STORE.apiUrl) {
+    if (!opts.silent) toast('URL backend tidak ditemukan.', 'error');
+    return null;
+  }
+  try {
+    const res = await fetch(STORE.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, token: STORE.token, payload })
     });
-    const ctype=res.headers.get('content-type')||'';
-    const raw=await res.text();
-    if(!ctype.includes('application/json')||/^\s*</.test(raw)){
-      if(!opts.silent)toast('Server balas HTML. Cek URL /exec & akses "Anyone".','error');
+    const ctype = res.headers.get('content-type') || '';
+    const raw = await res.text();
+    if (!ctype.includes('application/json') || /^\s*</.test(raw)) {
+      if (!opts.silent) toast('Server membalas HTML. Cek URL /exec & akses "Anyone".', 'error');
       return null;
     }
-    const data=JSON.parse(raw);
-    if(!data.ok){
-      if(!opts.silent)toast(data.error?.message||'Gagal','error');
-      if(data.error?.code==='AUTH'){doLogout();}
+    const data = JSON.parse(raw);
+    if (!data.ok) {
+      const code = data.error && data.error.code;
+      const msg = (data.error && data.error.message) || 'Gagal';
+      if (!opts.silent) toast(msg, 'error');
+      if (code === 'AUTH' && !opts.noRedirect) {
+        setTimeout(() => {
+          clearSessionStorage();
+          window.location.href = REDIRECT_LOGIN;
+        }, 800);
+      }
       return null;
     }
     return data.data;
-  }catch(e){
-    if(!opts.silent)toast('Gagal koneksi: '+e.message,'error');
+  } catch(e) {
+    if (!opts.silent) toast('Gagal koneksi: ' + e.message, 'error');
     return null;
   }
 }
 
-/* ============ LOGIN ============ */
-function showLogin(msg){
-  document.getElementById('login-overlay').classList.add('active');
-  document.getElementById('navbar').style.display='none';
-  document.getElementById('main-container').style.display='none';
-  document.getElementById('setup-api-url').value=STORE.apiUrl||'';
-  document.getElementById('login-error').textContent=msg||'';
+/* ==========================================================================
+   VERIFIKASI SESI & BOOT
+   ========================================================================== */
+function showLoadingError(msg) {
+  const s = document.getElementById('loading-screen');
+  s.classList.add('error');
+  document.getElementById('loading-text').textContent = msg;
 }
-function hideLogin(){
-  document.getElementById('login-overlay').classList.remove('active');
-  document.getElementById('navbar').style.display='';
-  document.getElementById('main-container').style.display='';
-  const u=STORE.user;
-  if(u)document.getElementById('user-badge').innerHTML='Halo, <b>'+esc(u.employeeName)+'</b> ('+esc(u.systemRole)+')';
-}
-function saveApiUrl(){
-  const url=document.getElementById('setup-api-url').value.trim();
-  if(!url)return toast('URL kosong.','error');
-  STORE.apiUrl=url;
-  toast('URL tersimpan.','success');
-}
-async function doLogin(){
-  const username=document.getElementById('login-username').value.trim();
-  const password=document.getElementById('login-password').value;
-  const err=document.getElementById('login-error');
-  err.textContent='';
-  if(!STORE.apiUrl){err.textContent='Isi URL Web App dulu.';document.getElementById('setup-section').open=true;return;}
-  if(!username||!password){err.textContent='Username & password wajib.';return;}
 
-  const btn=document.getElementById('login-btn');
-  btn.disabled=true;btn.textContent='Memproses…';
-  try{
-    const res=await fetch(STORE.apiUrl,{
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({action:'login',token:'',payload:{username,password}})
-    });
-    const ctype=res.headers.get('content-type')||'';
-    const raw=await res.text();
-    if(!ctype.includes('application/json')||/^\s*</.test(raw)){
-      err.textContent='Server balas HTML. Cek URL /exec & akses "Anyone".';
-      return;
-    }
-    const data=JSON.parse(raw);
-    if(!data.ok){err.textContent=data.error?.message||'Login gagal.';return;}
-    if(!data.data?.token){err.textContent='Respons login tidak valid.';return;}
-
-    const role=String(data.data.systemRole||'').toUpperCase();
-    if(ADM_ROLES.indexOf(role)===-1){
-      err.textContent='Akun ini bukan admin ('+role+'). Mengalihkan ke halaman karyawan…';
-      setTimeout(()=>{window.location.href=EMP_PAGE;},1800);
-      return;
-    }
-
-    STORE.token=data.data.token;
-    STORE.user={
-      employeeId:data.data.employeeId,
-      employeeName:data.data.employeeName,
-      systemRole:data.data.systemRole,
-      mustChangePassword:data.data.mustChangePassword
-    };
-    if(data.data.mustChangePassword){
-      toast('Perhatian: Anda wajib ganti password.','error',5000);
-    }
-    bootApp();
-  }catch(e){
-    err.textContent='Koneksi gagal: '+e.message;
-  }finally{
-    btn.disabled=false;btn.textContent='Masuk';
+async function verifySession() {
+  const url = STORE.apiUrl;
+  const token = STORE.token;
+  if (!url || !token) {
+    showLoadingError('Sesi tidak ditemukan. Mengalihkan ke halaman login…');
+    setTimeout(() => { window.location.href = REDIRECT_LOGIN; }, 1500);
+    return;
   }
+
+  const me = await api('me', {}, { silent: true, noRedirect: true });
+  if (!me || !me.employeeId) {
+    showLoadingError('Sesi tidak valid atau kedaluwarsa. Mengalihkan…');
+    clearSessionStorage();
+    setTimeout(() => { window.location.href = REDIRECT_LOGIN; }, 1500);
+    return;
+  }
+
+  const role = String(me.systemRole || '').toUpperCase();
+  if (ADM_ROLES.indexOf(role) === -1) {
+    showLoadingError('Akun ini bukan admin. Mengalihkan ke halaman karyawan…');
+    setTimeout(() => { window.location.href = REDIRECT_LOGIN; }, 1500);
+    return;
+  }
+
+  localStorage.setItem('user', JSON.stringify({
+    employeeId: me.employeeId,
+    employeeName: me.employeeName,
+    systemRole: me.systemRole,
+    mustChangePassword: me.mustChangePassword
+  }));
+
+  bootApp(me);
 }
-async function doLogout(){
-  try{await api('logout',{},{silent:true});}catch(e){}
-  STORE.clear();
-  showLogin('');
+
+function bootApp(me) {
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('navbar').style.display = '';
+  document.getElementById('main-container').style.display = '';
+  document.getElementById('user-badge').innerHTML =
+    'Halo, <b>' + esc(me.employeeName) + '</b> <small>(' + esc(me.systemRole) + ')</small>';
+  if (me.mustChangePassword) {
+    toast('Perhatian: Anda wajib mengganti password.', 'error', 5000);
+  }
+  switchTab('beranda');
 }
 
-/* ============ NAVIGASI ============ */
-function switchTab(tab){
-  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
-  const navEl=document.querySelector('.nav-item[data-tab="'+tab+'"]');
-  if(navEl)navEl.classList.add('active');
-  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
-  const t=document.getElementById('tab-'+tab);
-  if(t)t.classList.add('active');
-  try{
-    if(tab==='beranda')loadBeranda();
-    if(tab==='monitor')loadMonitor();
-    if(tab==='approval')loadApproval();
-    if(tab==='karyawan')loadKaryawan();
-    if(tab==='proyek')loadProyek();
-    if(tab==='libur')loadHariLibur();
-    if(tab==='laporan')loadLaporan();
-  }catch(e){console.warn(e);}
+/* ==========================================================================
+   LOGOUT
+   ========================================================================== */
+async function doLogout() {
+  if (!confirm('Logout dari panel admin?')) return;
+  try { await api('logout', {}, { silent: true, noRedirect: true }); }
+  catch(e) {}
+  clearSessionStorage();
+  window.location.href = REDIRECT_LOGIN;
 }
 
-/* ============ BERANDA ============ */
-async function loadBeranda(){
-  const el=document.getElementById('beranda-content');
-  el.innerHTML='<div class="loading">Memuat…</div>';
-  const s=await api('getDashboardSummary');
-  if(!s){el.innerHTML='<div class="loading">Gagal memuat data.</div>';return;}
+/* ==========================================================================
+   NAVIGASI TAB
+   ========================================================================== */
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const nav = document.querySelector('.nav-item[data-tab="' + tab + '"]');
+  if (nav) nav.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  const content = document.getElementById('tab-' + tab);
+  if (content) content.classList.add('active');
 
-  let pendingOt=0;
-  const ot=await api('getPendingOvertimeCount',{},{silent:true});
-  if(ot)pendingOt=ot.pending||0;
+  try {
+    if (tab === 'beranda')  loadBeranda();
+    if (tab === 'monitor')  loadMonitor();
+    if (tab === 'approval') loadApproval();
+    if (tab === 'karyawan') loadKaryawan();
+    if (tab === 'proyek')   loadProyek();
+    if (tab === 'libur')    loadHariLibur();
+    if (tab === 'laporan')  loadLaporan();
+  } catch(e) { console.warn(e); }
+}
 
-  el.innerHTML=
-    '<div class="grid-4">'+
-      '<div class="stat"><div class="stat-label">Total Karyawan</div><div class="stat-value">'+(s.totalActiveUsers||0)+'</div></div>'+
-      '<div class="stat green"><div class="stat-label">Hadir Hari Ini</div><div class="stat-value">'+(s.presentToday||0)+'</div></div>'+
-      '<div class="stat yellow"><div class="stat-label">Terlambat</div><div class="stat-value">'+(s.lateToday||0)+'</div></div>'+
-      '<div class="stat red"><div class="stat-label">Belum Absen</div><div class="stat-value">'+(s.notYetCheckIn||0)+'</div></div>'+
-    '</div>'+
-    '<div class="grid-4">'+
-      '<div class="stat yellow"><div class="stat-label">Cuti Pending</div><div class="stat-value">'+(s.pendingLeaves||0)+'</div></div>'+
-      '<div class="stat yellow"><div class="stat-label">Izin Pending</div><div class="stat-value">'+(s.pendingPermissions||0)+'</div></div>'+
-      '<div class="stat yellow"><div class="stat-label">Lembur Pending</div><div class="stat-value">'+pendingOt+'</div></div>'+
-      '<div class="stat"><div class="stat-label">Sudah Pulang</div><div class="stat-value">'+(s.checkedOutToday||0)+'</div></div>'+
-    '</div>'+
-    '<h4 style="font-size:.9rem;margin-bottom:.75rem">Aktivitas Terbaru</h4>'+
-    '<ul class="activity-list">'+
-    ((s.recentActivity||[]).length===0
-      ? '<li style="color:var(--mut)">Belum ada aktivitas.</li>'
-      : s.recentActivity.map(a=>'<li><span><b>'+esc(a.action)+'</b> '+esc(a.actorName||'')+'</span><small>'+esc(a.at||'')+'</small></li>').join(''))+
+/* ==========================================================================
+   TAB BERANDA
+   ========================================================================== */
+async function loadBeranda() {
+  const el = document.getElementById('beranda-content');
+  el.innerHTML = '<div class="loading">Memuat…</div>';
+  const s = await api('getDashboardSummary');
+  if (!s) { el.innerHTML = '<div class="loading">Gagal memuat data.</div>'; return; }
+
+  let pendingOt = 0;
+  const ot = await api('getPendingOvertimeCount', {}, { silent: true });
+  if (ot) pendingOt = ot.pending || ot.count || 0;
+
+  const recent = Array.isArray(s.recentActivity) ? s.recentActivity : [];
+  el.innerHTML =
+    '<div class="grid-4">' +
+      '<div class="stat"><div class="stat-label">Total Karyawan</div><div class="stat-value">' + (s.totalActiveUsers || 0) + '</div></div>' +
+      '<div class="stat green"><div class="stat-label">Hadir Hari Ini</div><div class="stat-value">' + (s.presentToday || 0) + '</div></div>' +
+      '<div class="stat yellow"><div class="stat-label">Terlambat</div><div class="stat-value">' + (s.lateToday || 0) + '</div></div>' +
+      '<div class="stat red"><div class="stat-label">Belum Absen</div><div class="stat-value">' + (s.notYetCheckIn || 0) + '</div></div>' +
+    '</div>' +
+    '<div class="grid-4">' +
+      '<div class="stat yellow"><div class="stat-label">Cuti Pending</div><div class="stat-value">' + (s.pendingLeaves || 0) + '</div></div>' +
+      '<div class="stat yellow"><div class="stat-label">Izin Pending</div><div class="stat-value">' + (s.pendingPermissions || 0) + '</div></div>' +
+      '<div class="stat yellow"><div class="stat-label">Lembur Pending</div><div class="stat-value">' + pendingOt + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Sudah Pulang</div><div class="stat-value">' + (s.checkedOutToday || 0) + '</div></div>' +
+    '</div>' +
+    '<h4 style="font-size:.9rem;margin-bottom:.75rem">Aktivitas Terbaru</h4>' +
+    '<ul class="activity-list">' +
+      (recent.length === 0
+        ? '<li style="color:var(--mut)">Belum ada aktivitas.</li>'
+        : recent.map(a =>
+            '<li><span><b>' + esc(a.action) + '</b> ' + esc(a.actorName || '') + '</span><small>' + esc(a.at || a.createdAt || '') + '</small></li>'
+          ).join('')) +
     '</ul>';
 }
 
-/* ============ MONITOR ============ */
-async function loadMonitor(){
-  const tbody=document.getElementById('tabel-monitor');
-  const dEl=document.getElementById('monitor-date');
-  if(!dEl.value)dEl.value=today();
-  tbody.innerHTML='<tr class="empty"><td colspan="7"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('getDailyAttendance',{date:dEl.value});
-  if(!data){tbody.innerHTML='<tr class="empty"><td colspan="7">Gagal memuat.</td></tr>';return;}
-  const list=data.result||[];
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="7">Tidak ada data.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(r=>{
-    const st=String(r.overallStatus||'ABSENT').toUpperCase();
-    let bc='badge-absent';
-    if(st==='PRESENT'||st==='CHECKED_IN')bc='badge-hadir';
-    else if(st==='LATE'||st==='LATE_AND_EARLY_LEAVE')bc='badge-late';
-    else if(st==='EARLY_LEAVE')bc='badge-info';
-    const att=r.attendance;
-    const lok=att&&att.checkIn?(att.checkIn.branchName||'-'):'-';
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(r.employeeName)+'</b></td>'+
-      '<td><span class="badge '+bc+'">'+esc(st)+'</span></td>'+
-      '<td>'+(att&&att.checkIn?(att.checkIn.time||'-'):'-')+'</td>'+
-      '<td>'+(att&&att.checkOut?(att.checkOut.time||'-'):'-')+'</td>'+
-      '<td>'+esc(lok)+'</td>'+
-      '<td>'+(att?(att.lateMinutes||0)+' mnt':'-')+'</td>'+
-      '<td>'+(att?(att.overtimeMinutes||0)+' mnt':'-')+'</td>'+
-    '</tr>';
+/* ==========================================================================
+   TAB MONITOR
+   ========================================================================== */
+async function loadMonitor() {
+  const tbody = document.getElementById('tabel-monitor');
+  const dEl = document.getElementById('monitor-date');
+  if (!dEl.value) dEl.value = today();
+  tbody.innerHTML = '<tr class="empty"><td colspan="7"><div class="loading">Memuat…</div></td></tr>';
+
+  const data = await api('getDailyAttendance', { date: dEl.value });
+  if (!data) { tbody.innerHTML = '<tr class="empty"><td colspan="7">Gagal memuat.</td></tr>'; return; }
+
+  const list = asResultArray(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="7">Tidak ada data.</td></tr>'; return; }
+
+  tbody.innerHTML = '';
+  list.forEach(r => {
+    const st = String(r.overallStatus || 'ABSENT').toUpperCase();
+    let bc = 'badge-absent';
+    if (st === 'PRESENT' || st === 'CHECKED_IN') bc = 'badge-hadir';
+    else if (st === 'LATE' || st === 'LATE_AND_EARLY_LEAVE') bc = 'badge-late';
+    else if (st === 'EARLY_LEAVE') bc = 'badge-info';
+    const att = r.attendance || {};
+    const ci = att.checkIn || {};
+    const co = att.checkOut || {};
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(r.employeeName || r.employeeId) + '</b></td>' +
+        '<td><span class="badge ' + bc + '">' + esc(st) + '</span></td>' +
+        '<td>' + (ci.time || '-') + '</td>' +
+        '<td>' + (co.time || '-') + '</td>' +
+        '<td>' + esc(ci.branchName || '-') + '</td>' +
+        '<td>' + (att.lateMinutes || 0) + ' mnt</td>' +
+        '<td>' + (att.overtimeMinutes || 0) + ' mnt</td>' +
+      '</tr>';
   });
 }
 
-/* ============ APPROVAL ============ */
-async function loadApproval(){
+/* ==========================================================================
+   TAB APPROVAL
+   ========================================================================== */
+async function loadApproval() {
   loadApprovalOT();
   loadApprovalLeave();
   loadApprovalPerm();
 }
 
-async function loadApprovalOT(){
-  const tbody=document.getElementById('tabel-approval-ot');
-  tbody.innerHTML='<tr class="empty"><td colspan="5"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('listOvertimeRequests',{status:'PENDING'},{silent:true});
-  const list=asItems(data);
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="5">Tidak ada lembur pending.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(o=>{
-    const id=o.overtimeId||o.id||'';
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(o.employeeName||o.employeeNameSnapshot||'-')+'</b></td>'+
-      '<td>'+esc(fmtDate(o.date||o.overtimeDate))+'</td>'+
-      '<td>'+(o.overtimeMinutes||o.minutes||0)+' mnt</td>'+
-      '<td>'+esc(o.reason||'-')+'</td>'+
-      '<td class="row-actions">'+
-        '<button class="btn btn-sm btn-success" onclick="decideOT(\''+esc(id)+'\',\'APPROVED\')">Setujui</button>'+
-        '<button class="btn btn-sm btn-danger" onclick="decideOT(\''+esc(id)+'\',\'REJECTED\')">Tolak</button>'+
-      '</td>'+
-    '</tr>';
+async function loadApprovalOT() {
+  const tbody = document.getElementById('tabel-approval-ot');
+  tbody.innerHTML = '<tr class="empty"><td colspan="5"><div class="loading">Memuat…</div></td></tr>';
+  const data = await api('listOvertimeRequests', { status: 'PENDING', page: 1, pageSize: 100 }, { silent: true });
+  const list = asItems(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="5">Tidak ada lembur pending.</td></tr>'; return; }
+  tbody.innerHTML = '';
+  list.forEach(o => {
+    const id = o.overtimeId || o.id || '';
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(o.employeeName || o.employeeNameSnapshot || '-') + '</b></td>' +
+        '<td>' + esc(fmtDate(o.date || o.overtimeDate)) + '</td>' +
+        '<td>' + (o.overtimeMinutes || o.durationMinutes || o.minutes || 0) + ' mnt</td>' +
+        '<td>' + esc(o.reason || '-') + '</td>' +
+        '<td class="row-actions">' +
+          '<button class="btn btn-sm btn-success" onclick="decideOT(\'' + esc(id) + '\',\'APPROVED\')">Setujui</button>' +
+          '<button class="btn btn-sm btn-danger" onclick="decideOT(\'' + esc(id) + '\',\'REJECTED\')">Tolak</button>' +
+        '</td>' +
+      '</tr>';
   });
-}
-async function decideOT(overtimeId,decision){
-  const notes=decision==='REJECTED'?(prompt('Alasan penolakan (opsional):')||''):'';
-  if(decision==='REJECTED'&&notes===null)return;
-  const res=await api('decideOvertimeRequest',{overtimeId,decision,notes});
-  if(res){toast('Lembur diproses.','success');loadApprovalOT();}
 }
 
-async function loadApprovalLeave(){
-  const tbody=document.getElementById('tabel-approval-leave');
-  tbody.innerHTML='<tr class="empty"><td colspan="5"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('listLeaveRequests',{status:'PENDING'},{silent:true});
-  const list=asItems(data);
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="5">Tidak ada cuti pending.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(l=>{
-    const id=l.requestId||l.id||'';
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(l.employeeNameSnapshot||l.employeeName||'-')+'</b></td>'+
-      '<td>'+esc(fmtDate(l.startDate))+' – '+esc(fmtDate(l.endDate))+'</td>'+
-      '<td>'+(l.totalDays||l.days||0)+' hari</td>'+
-      '<td>'+esc(l.reason||'-')+'</td>'+
-      '<td class="row-actions">'+
-        '<button class="btn btn-sm btn-success" onclick="decideLeave(\''+esc(id)+'\',\'APPROVED\')">Setujui</button>'+
-        '<button class="btn btn-sm btn-danger" onclick="decideLeave(\''+esc(id)+'\',\'REJECTED\')">Tolak</button>'+
-      '</td>'+
-    '</tr>';
-  });
-}
-async function decideLeave(requestId,decision){
-  const notes=decision==='REJECTED'?(prompt('Alasan penolakan (opsional):')||''):'';
-  if(decision==='REJECTED'&&notes===null)return;
-  const res=await api('decideLeaveRequest',{requestId,decision,notes});
-  if(res){toast('Cuti diproses.','success');loadApprovalLeave();}
+async function decideOT(id, decision) {
+  const notes = decision === 'REJECTED' ? (prompt('Alasan penolakan (opsional):') || '') : '';
+  if (decision === 'REJECTED' && notes === null) return;
+  const res = await api('decideOvertimeRequest', { overtimeId: id, decision, notes });
+  if (res) { toast('Lembur diproses.', 'success'); loadApprovalOT(); }
 }
 
-async function loadApprovalPerm(){
-  const tbody=document.getElementById('tabel-approval-perm');
-  tbody.innerHTML='<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('listPermissionRequests',{status:'PENDING'},{silent:true});
-  const list=asItems(data);
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="6">Tidak ada izin pending.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(p=>{
-    const id=p.requestId||p.id||'';
-    const lamp=p.attachmentFileId?'<button class="btn btn-sm btn-outline" onclick="lihatLampiran(\''+esc(p.attachmentFileId)+'\')">Lihat</button>':'-';
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(p.employeeNameSnapshot||p.employeeName||'-')+'</b></td>'+
-      '<td>'+esc(p.permissionType||'-')+'</td>'+
-      '<td>'+esc(fmtDate(p.startDate))+' – '+esc(fmtDate(p.endDate))+'</td>'+
-      '<td>'+esc(p.reason||'-')+'</td>'+
-      '<td>'+lamp+'</td>'+
-      '<td class="row-actions">'+
-        '<button class="btn btn-sm btn-success" onclick="decidePerm(\''+esc(id)+'\',\'APPROVED\')">Setujui</button>'+
-        '<button class="btn btn-sm btn-danger" onclick="decidePerm(\''+esc(id)+'\',\'REJECTED\')">Tolak</button>'+
-      '</td>'+
-    '</tr>';
+async function loadApprovalLeave() {
+  const tbody = document.getElementById('tabel-approval-leave');
+  tbody.innerHTML = '<tr class="empty"><td colspan="5"><div class="loading">Memuat…</div></td></tr>';
+  const data = await api('listLeaveRequests', { status: 'PENDING', page: 1, pageSize: 100 }, { silent: true });
+  const list = asItems(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="5">Tidak ada cuti pending.</td></tr>'; return; }
+  tbody.innerHTML = '';
+  list.forEach(l => {
+    const id = l.requestId || l.id || '';
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(l.employeeNameSnapshot || l.employeeName || '-') + '</b></td>' +
+        '<td>' + esc(fmtDate(l.startDate)) + ' – ' + esc(fmtDate(l.endDate)) + '</td>' +
+        '<td>' + (l.totalDays || l.days || 0) + ' hari</td>' +
+        '<td>' + esc(l.reason || '-') + '</td>' +
+        '<td class="row-actions">' +
+          '<button class="btn btn-sm btn-success" onclick="decideLeave(\'' + esc(id) + '\',\'APPROVED\')">Setujui</button>' +
+          '<button class="btn btn-sm btn-danger" onclick="decideLeave(\'' + esc(id) + '\',\'REJECTED\')">Tolak</button>' +
+        '</td>' +
+      '</tr>';
   });
-}
-async function decidePerm(requestId,decision){
-  const notes=decision==='REJECTED'?(prompt('Alasan penolakan (opsional):')||''):'';
-  if(decision==='REJECTED'&&notes===null)return;
-  const res=await api('decidePermissionRequest',{requestId,decision,notes});
-  if(res){toast('Izin diproses.','success');loadApprovalPerm();}
-}
-async function lihatLampiran(fileId){
-  const data=await api('getPhoto',{fileId});
-  if(!data)return;
-  const uri=data.dataUri||data.base64||'';
-  if(!uri)return toast('Lampiran tidak bisa dibuka.','error');
-  const w=window.open('','_blank');
-  if(w)w.document.write('<img src="'+uri+'" style="max-width:100%">');
 }
 
-/* ============ KARYAWAN ============ */
-async function loadKaryawan(){
-  const tbody=document.getElementById('tabel-karyawan');
-  const q=(document.getElementById('kar-search').value||'').trim();
-  tbody.innerHTML='<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('listUsers',{page:1,pageSize:200,search:q},{silent:true});
-  const list=asItems(data);
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="6">Karyawan tidak ditemukan.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(u=>{
-    const st=String(u.accountStatus||'ACTIVE').toUpperCase();
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(u.employeeName)+'</b></td>'+
-      '<td>'+esc(u.username)+'</td>'+
-      '<td>'+esc(u.phone||'-')+'</td>'+
-      '<td>'+esc(u.systemRole)+'</td>'+
-      '<td><span class="badge '+(st==='ACTIVE'?'badge-on':'badge-off')+'">'+st+'</span></td>'+
-      '<td><button class="btn btn-sm btn-outline" onclick="bukaModalKaryawan(\''+esc(u.employeeId)+'\')">Kelola</button></td>'+
-    '</tr>';
+async function decideLeave(id, decision) {
+  const notes = decision === 'REJECTED' ? (prompt('Alasan penolakan (opsional):') || '') : '';
+  if (decision === 'REJECTED' && notes === null) return;
+  const res = await api('decideLeaveRequest', { requestId: id, decision, notes });
+  if (res) { toast('Cuti diproses.', 'success'); loadApprovalLeave(); }
+}
+
+async function loadApprovalPerm() {
+  const tbody = document.getElementById('tabel-approval-perm');
+  tbody.innerHTML = '<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
+  const data = await api('listPermissionRequests', { status: 'PENDING', page: 1, pageSize: 100 }, { silent: true });
+  const list = asItems(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="6">Tidak ada izin pending.</td></tr>'; return; }
+  tbody.innerHTML = '';
+  list.forEach(p => {
+    const id = p.requestId || p.id || '';
+    const lamp = p.attachmentFileId
+      ? '<button class="btn btn-sm btn-outline" onclick="lihatLampiran(\'' + esc(p.attachmentFileId) + '\')">Lihat</button>'
+      : '-';
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(p.employeeNameSnapshot || p.employeeName || '-') + '</b></td>' +
+        '<td>' + esc(p.permissionType || '-') + '</td>' +
+        '<td>' + esc(fmtDate(p.startDate)) + ' – ' + esc(fmtDate(p.endDate)) + '</td>' +
+        '<td>' + esc(p.reason || '-') + '</td>' +
+        '<td>' + lamp + '</td>' +
+        '<td class="row-actions">' +
+          '<button class="btn btn-sm btn-success" onclick="decidePerm(\'' + esc(id) + '\',\'APPROVED\')">Setujui</button>' +
+          '<button class="btn btn-sm btn-danger" onclick="decidePerm(\'' + esc(id) + '\',\'REJECTED\')">Tolak</button>' +
+        '</td>' +
+      '</tr>';
   });
 }
-async function tambahKaryawan(btn){
-  const nama=document.getElementById('kar-nama').value.trim();
-  const username=document.getElementById('kar-username').value.trim();
-  const hp=document.getElementById('kar-hp').value.trim();
-  const role=document.getElementById('kar-role').value;
-  if(!nama||!username)return toast('Nama & username wajib.','error');
-  btn.disabled=true;btn.textContent='Menyimpan…';
-  const res=await api('createUser',{employeeName:nama,username,phone:hp,systemRole:role});
-  btn.disabled=false;btn.textContent='Simpan Karyawan';
-  if(res){
-    alert('Karyawan dibuat!\n\nUsername: '+(res.username||username)+'\nPassword sementara: '+(res.tempPassword||'(lihat log)')+'\n\nWajib ganti password saat login pertama.');
-    document.getElementById('kar-nama').value='';
-    document.getElementById('kar-username').value='';
-    document.getElementById('kar-hp').value='';
+
+async function decidePerm(id, decision) {
+  const notes = decision === 'REJECTED' ? (prompt('Alasan penolakan (opsional):') || '') : '';
+  if (decision === 'REJECTED' && notes === null) return;
+  const res = await api('decidePermissionRequest', { requestId: id, decision, notes });
+  if (res) { toast('Izin diproses.', 'success'); loadApprovalPerm(); }
+}
+
+async function lihatLampiran(fileId) {
+  const data = await api('getPhoto', { fileId });
+  if (!data) return;
+  const uri = data.dataUri || data.base64 || data.url || '';
+  if (!uri) { toast('Lampiran tidak bisa ditampilkan.', 'error'); return; }
+  const w = window.open('', '_blank');
+  if (w) w.document.write('<title>Lampiran</title><img src="' + uri + '" style="max-width:100%">');
+}
+
+/* ==========================================================================
+   TAB KARYAWAN
+   ========================================================================== */
+async function loadKaryawan() {
+  const tbody = document.getElementById('tabel-karyawan');
+  const q = (document.getElementById('kar-search').value || '').trim();
+  tbody.innerHTML = '<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
+
+  const data = await api('listUsers', { page: 1, pageSize: 200, search: q }, { silent: true });
+  const list = asItems(data);
+  if (!list.length) {
+    tbody.innerHTML = '<tr class="empty"><td colspan="6">' + (q ? 'Tidak ada karyawan cocok.' : 'Belum ada karyawan.') + '</td></tr>';
+    return;
+  }
+  tbody.innerHTML = '';
+  list.forEach(u => {
+    const st = String(u.accountStatus || 'ACTIVE').toUpperCase();
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(u.employeeName) + '</b></td>' +
+        '<td>' + esc(u.username) + '</td>' +
+        '<td>' + esc(u.phone || '-') + '</td>' +
+        '<td>' + esc(u.systemRole) + '</td>' +
+        '<td><span class="badge ' + (st === 'ACTIVE' ? 'badge-on' : 'badge-off') + '">' + st + '</span></td>' +
+        '<td><button class="btn btn-sm btn-outline" onclick="bukaModalKaryawan(\'' + esc(u.employeeId) + '\')">Kelola</button></td>' +
+      '</tr>';
+  });
+}
+
+async function tambahKaryawan(btn) {
+  const nama = document.getElementById('kar-nama').value.trim();
+  const username = document.getElementById('kar-username').value.trim();
+  const hp = document.getElementById('kar-hp').value.trim();
+  const role = document.getElementById('kar-role').value;
+  if (!nama || !username) return toast('Nama & username wajib diisi.', 'error');
+
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
+  const res = await api('createUser', {
+    employeeName: nama,
+    username: username,
+    phone: hp,
+    systemRole: role
+  });
+  btn.disabled = false; btn.textContent = 'Simpan Karyawan';
+
+  if (res) {
+    alert(
+      'Karyawan berhasil dibuat.\n\n' +
+      'Username: ' + (res.username || username) + '\n' +
+      'Password sementara: ' + (res.tempPassword || '(lihat log backend)') + '\n\n' +
+      'Wajib ganti password saat login pertama.'
+    );
+    document.getElementById('kar-nama').value = '';
+    document.getElementById('kar-username').value = '';
+    document.getElementById('kar-hp').value = '';
     loadKaryawan();
   }
 }
 
-/* ============ MODAL KARYAWAN ============ */
-async function bukaModalKaryawan(empId){
-  const data=await api('getUserDetail',{employeeId:empId});
-  if(!data)return;
-  document.getElementById('modal-title').textContent='Kelola: '+(data.employeeName||'');
-  document.getElementById('edit-emp-id').value=empId;
-  document.getElementById('edit-nama').value=data.employeeName||'';
-  document.getElementById('edit-hp').value=(data.phone||'').replace(/^'/,'');
+async function bukaModalKaryawan(empId) {
+  const data = await api('getUserDetail', { employeeId: empId });
+  if (!data) return;
 
-  const posList=document.getElementById('list-jabatan');
-  posList.innerHTML='';
-  if(data.positions&&data.positions.length){
-    data.positions.forEach(p=>{
-      const pid=p.id||p.positionId||'';
-      posList.innerHTML+='<div class="list-item"><span>'+esc(p.positionName||p.positionCode||'-')+'</span><button class="btn btn-sm btn-danger" onclick="hapusJabatan(\''+esc(pid)+'\')">Hapus</button></div>';
+  document.getElementById('modal-title').textContent = 'Kelola: ' + (data.employeeName || '');
+  document.getElementById('edit-emp-id').value = empId;
+  document.getElementById('edit-nama').value = data.employeeName || '';
+  document.getElementById('edit-hp').value = (data.phone || '').replace(/^'/, '');
+
+  const posList = document.getElementById('list-jabatan');
+  posList.innerHTML = '';
+  if (data.positions && data.positions.length) {
+    data.positions.forEach(p => {
+      const pid = p.id || p.positionId || '';
+      posList.innerHTML +=
+        '<div class="list-item"><span>' + esc(p.positionName || p.positionCode || '-') + '</span>' +
+        '<button class="btn btn-sm btn-danger" onclick="hapusJabatan(\'' + esc(pid) + '\')">Hapus</button></div>';
     });
-  }else{
-    posList.innerHTML='<div style="color:var(--mut);font-size:.8rem">Belum ada jabatan.</div>';
+  } else {
+    posList.innerHTML = '<div style="color:var(--mut);font-size:.8rem">Belum ada jabatan.</div>';
   }
 
-  const lokasiList=document.getElementById('list-lokasi');
-  lokasiList.innerHTML='';
-  if(data.branches&&data.branches.length){
-    data.branches.forEach(b=>{
-      const aid=b.id||b.assignmentId||'';
-      lokasiList.innerHTML+='<div class="list-item"><span>'+esc(b.branchName||b.branchId||'-')+(b.isPrimary?' <b>(Utama)</b>':'')+'</span><button class="btn btn-sm btn-danger" onclick="hapusLokasi(\''+esc(aid)+'\')">Hapus</button></div>';
+  const lokasiList = document.getElementById('list-lokasi');
+  lokasiList.innerHTML = '';
+  if (data.branches && data.branches.length) {
+    data.branches.forEach(b => {
+      const aid = b.id || b.assignmentId || '';
+      lokasiList.innerHTML +=
+        '<div class="list-item"><span>' + esc(b.branchName || b.branchId || '-') +
+        (b.isPrimary ? ' <b>(Utama)</b>' : '') + '</span>' +
+        '<button class="btn btn-sm btn-danger" onclick="hapusLokasi(\'' + esc(aid) + '\')">Hapus</button></div>';
     });
-  }else{
-    lokasiList.innerHTML='<div style="color:var(--mut);font-size:.8rem">Belum ada lokasi.</div>';
+  } else {
+    lokasiList.innerHTML = '<div style="color:var(--mut);font-size:.8rem">Belum ada lokasi.</div>';
   }
 
-  const branches=await api('listBranches',{page:1,pageSize:200},{silent:true});
-  const arr=asItems(branches).filter(b=>String(b.status).toUpperCase()==='ACTIVE');
-  const sel=document.getElementById('select-lokasi');
-  sel.innerHTML='<option value="">-- Pilih Lokasi --</option>';
-  arr.forEach(b=>{
-    const opt=document.createElement('option');
-    opt.value=b.branchId;opt.textContent=b.branchName;
+  const branches = await api('listBranches', { page: 1, pageSize: 200 }, { silent: true });
+  const arr = asItems(branches).filter(b => String(b.status).toUpperCase() === 'ACTIVE');
+  const sel = document.getElementById('select-lokasi');
+  sel.innerHTML = '<option value="">-- Pilih Lokasi --</option>';
+  arr.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.branchId;
+    opt.textContent = b.branchName;
     sel.appendChild(opt);
   });
 
   document.getElementById('modal-karyawan').classList.add('active');
 }
-function tutupModal(){document.getElementById('modal-karyawan').classList.remove('active');}
 
-async function simpanEditKaryawan(){
-  const id=document.getElementById('edit-emp-id').value;
-  const nama=document.getElementById('edit-nama').value.trim();
-  const hp=document.getElementById('edit-hp').value.trim();
-  if(!nama)return toast('Nama tidak boleh kosong.','error');
-  const res=await api('updateUser',{employeeId:id,patch:{employeeName:nama,phone:hp}});
-  if(res){toast('Data diperbarui.','success');loadKaryawan();}
-}
-async function nonaktifkanKaryawan(){
-  const id=document.getElementById('edit-emp-id').value;
-  if(!confirm('Nonaktifkan akun ini? Semua sesi aktif akan dicabut.'))return;
-  const res=await api('setAccountStatus',{employeeId:id,status:'INACTIVE'});
-  if(res){toast('Akun dinonaktifkan.','success');tutupModal();loadKaryawan();}
-}
-async function aktifkanKaryawan(){
-  const id=document.getElementById('edit-emp-id').value;
-  const res=await api('setAccountStatus',{employeeId:id,status:'ACTIVE'});
-  if(res){toast('Akun diaktifkan.','success');tutupModal();loadKaryawan();}
-}
-async function tambahJabatan(){
-  const empId=document.getElementById('edit-emp-id').value;
-  const code=document.getElementById('select-jabatan').value;
-  if(!code)return toast('Pilih jabatan.','error');
-  const res=await api('addPosition',{employeeId:empId,positionCode:code});
-  if(res){toast('Jabatan ditambahkan.','success');bukaModalKaryawan(empId);}
-}
-async function hapusJabatan(posId){
-  if(!confirm('Hapus jabatan ini?'))return;
-  const empId=document.getElementById('edit-emp-id').value;
-  const res=await api('removePosition',{positionId:posId});
-  if(res){toast('Jabatan dihapus.','success');bukaModalKaryawan(empId);}
-}
-async function tambahLokasi(){
-  const empId=document.getElementById('edit-emp-id').value;
-  const branchId=document.getElementById('select-lokasi').value;
-  if(!branchId)return toast('Pilih lokasi dulu.','error');
-  const res=await api('assignEmployeeBranch',{employeeId:empId,branchId,isPrimary:false});
-  if(res){toast('Lokasi ditambahkan.','success');bukaModalKaryawan(empId);}
-}
-async function hapusLokasi(assignmentId){
-  if(!confirm('Hapus lokasi ini dari karyawan?'))return;
-  const empId=document.getElementById('edit-emp-id').value;
-  const res=await api('unassignEmployeeBranch',{assignmentId});
-  if(res){toast('Lokasi dihapus.','success');bukaModalKaryawan(empId);}
-}
-async function resetPassword(){
-  const empId=document.getElementById('edit-emp-id').value;
-  const tempPass=prompt('Password sementara baru (minimal 8 karakter):');
-  if(!tempPass)return;
-  if(tempPass.length<8)return toast('Password minimal 8 karakter.','error');
-  const res=await api('resetPassword',{targetEmployeeId:empId,tempPassword:tempPass});
-  if(res)toast('Password direset. Karyawan wajib ganti saat login.','success');
+function tutupModal() {
+  document.getElementById('modal-karyawan').classList.remove('active');
 }
 
-/* ============ LOKASI PROYEK ============ */
-async function loadProyek(){
-  const tbody=document.getElementById('tabel-proyek');
-  tbody.innerHTML='<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('listBranches',{page:1,pageSize:200,status:'ACTIVE'},{silent:true});
-  const list=asItems(data);
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="6">Belum ada lokasi aktif.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(b=>{
-    const st=String(b.status||'ACTIVE').toUpperCase();
-    const next=st==='ACTIVE'?'INACTIVE':'ACTIVE';
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(b.branchName)+'</b></td>'+
-      '<td style="font-size:.8rem">'+esc(b.address||'-')+'</td>'+
-      '<td style="font-size:.8rem">'+Number(b.latitude).toFixed(5)+', '+Number(b.longitude).toFixed(5)+'</td>'+
-      '<td>'+(b.radiusMeters||'-')+' m</td>'+
-      '<td><span class="badge '+(st==='ACTIVE'?'badge-on':'badge-off')+'">'+st+'</span></td>'+
-      '<td class="row-actions">'+
-        '<button class="btn btn-sm '+(st==='ACTIVE'?'btn-danger':'btn-success')+'" onclick="toggleBranch(\''+esc(b.branchId)+'\',\''+next+'\')">'+(st==='ACTIVE'?'Nonaktifkan':'Aktifkan')+'</button>'+
-      '</td>'+
-    '</tr>';
+async function simpanEditKaryawan() {
+  const id = document.getElementById('edit-emp-id').value;
+  const nama = document.getElementById('edit-nama').value.trim();
+  const hp = document.getElementById('edit-hp').value.trim();
+  if (!nama) return toast('Nama tidak boleh kosong.', 'error');
+  const res = await api('updateUser', { employeeId: id, patch: { employeeName: nama, phone: hp } });
+  if (res) { toast('Data diperbarui.', 'success'); loadKaryawan(); }
+}
+
+async function nonaktifkanKaryawan() {
+  const id = document.getElementById('edit-emp-id').value;
+  if (!confirm('Nonaktifkan akun ini? Semua sesi aktif akan dicabut.')) return;
+  const res = await api('setAccountStatus', { employeeId: id, status: 'INACTIVE' });
+  if (res) { toast('Akun dinonaktifkan.', 'success'); tutupModal(); loadKaryawan(); }
+}
+
+async function aktifkanKaryawan() {
+  const id = document.getElementById('edit-emp-id').value;
+  const res = await api('setAccountStatus', { employeeId: id, status: 'ACTIVE' });
+  if (res) { toast('Akun diaktifkan.', 'success'); tutupModal(); loadKaryawan(); }
+}
+
+async function tambahJabatan() {
+  const empId = document.getElementById('edit-emp-id').value;
+  const code = (document.getElementById('select-jabatan').value || '').trim();
+  if (!code) return toast('Isi kode jabatan.', 'error');
+  const res = await api('addPosition', { employeeId: empId, positionCode: code });
+  if (res) { toast('Jabatan ditambahkan.', 'success'); bukaModalKaryawan(empId); }
+}
+
+async function hapusJabatan(posId) {
+  if (!confirm('Hapus jabatan ini?')) return;
+  const empId = document.getElementById('edit-emp-id').value;
+  const res = await api('removePosition', { positionId: posId });
+  if (res) { toast('Jabatan dihapus.', 'success'); bukaModalKaryawan(empId); }
+}
+
+async function tambahLokasi() {
+  const empId = document.getElementById('edit-emp-id').value;
+  const branchId = document.getElementById('select-lokasi').value;
+  if (!branchId) return toast('Pilih lokasi dulu.', 'error');
+  const res = await api('assignEmployeeBranch', { employeeId: empId, branchId: branchId, isPrimary: false });
+  if (res) { toast('Lokasi ditambahkan.', 'success'); bukaModalKaryawan(empId); }
+}
+
+async function hapusLokasi(assignmentId) {
+  if (!confirm('Hapus lokasi ini dari karyawan?')) return;
+  const empId = document.getElementById('edit-emp-id').value;
+  const res = await api('unassignEmployeeBranch', { assignmentId: assignmentId });
+  if (res) { toast('Lokasi dihapus.', 'success'); bukaModalKaryawan(empId); }
+}
+
+async function resetPassword() {
+  const empId = document.getElementById('edit-emp-id').value;
+  const tempPass = prompt('Password sementara baru (minimal 8 karakter):');
+  if (!tempPass) return;
+  if (tempPass.length < 8) return toast('Password minimal 8 karakter.', 'error');
+  const res = await api('resetPassword', { targetEmployeeId: empId, tempPassword: tempPass });
+  if (res) toast('Password direset. Karyawan wajib ganti saat login.', 'success');
+}
+
+/* ==========================================================================
+   TAB LOKASI PROYEK
+   ========================================================================== */
+async function loadProyek() {
+  const tbody = document.getElementById('tabel-proyek');
+  tbody.innerHTML = '<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
+  const data = await api('listBranches', { page: 1, pageSize: 200, status: 'ACTIVE' }, { silent: true });
+  const list = asItems(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="6">Belum ada lokasi aktif.</td></tr>'; return; }
+  tbody.innerHTML = '';
+  list.forEach(b => {
+    const st = String(b.status || 'ACTIVE').toUpperCase();
+    const next = st === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(b.branchName) + '</b></td>' +
+        '<td style="font-size:.8rem">' + esc(b.address || '-') + '</td>' +
+        '<td style="font-size:.8rem">' + Number(b.latitude).toFixed(5) + ', ' + Number(b.longitude).toFixed(5) + '</td>' +
+        '<td>' + (b.radiusMeters || '-') + ' m</td>' +
+        '<td><span class="badge ' + (st === 'ACTIVE' ? 'badge-on' : 'badge-off') + '">' + st + '</span></td>' +
+        '<td class="row-actions">' +
+          '<button class="btn btn-sm ' + (st === 'ACTIVE' ? 'btn-danger' : 'btn-success') + '" ' +
+            'onclick="toggleBranch(\'' + esc(b.branchId) + '\',\'' + next + '\')">' +
+            (st === 'ACTIVE' ? 'Nonaktifkan' : 'Aktifkan') +
+          '</button>' +
+        '</td>' +
+      '</tr>';
   });
 }
-async function tambahProyek(btn){
-  const nama=document.getElementById('prj-nama').value.trim();
-  const alamat=document.getElementById('prj-alamat').value.trim();
-  const lat=parseFloat(document.getElementById('prj-lat').value);
-  const lng=parseFloat(document.getElementById('prj-lng').value);
-  const radius=parseInt(document.getElementById('prj-radius').value)||100;
-  if(!nama||isNaN(lat)||isNaN(lng))return toast('Isi nama, latitude, longitude.','error');
-  btn.disabled=true;btn.textContent='Menyimpan…';
-  const res=await api('createBranch',{branchName:nama,address:alamat,latitude:lat,longitude:lng,radiusMeters:radius});
-  btn.disabled=false;btn.textContent='Simpan Lokasi';
-  if(res){
-    toast('Lokasi ditambahkan.','success');
-    ['prj-nama','prj-alamat','prj-lat','prj-lng'].forEach(id=>document.getElementById(id).value='');
-    document.getElementById('prj-radius').value='100';
+
+async function tambahProyek(btn) {
+  const nama = document.getElementById('prj-nama').value.trim();
+  const alamat = document.getElementById('prj-alamat').value.trim();
+  const lat = parseFloat(document.getElementById('prj-lat').value);
+  const lng = parseFloat(document.getElementById('prj-lng').value);
+  const radius = parseInt(document.getElementById('prj-radius').value) || 100;
+  if (!nama || isNaN(lat) || isNaN(lng)) return toast('Isi nama, latitude, longitude.', 'error');
+
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
+  const res = await api('createBranch', {
+    branchName: nama,
+    address: alamat,
+    latitude: lat,
+    longitude: lng,
+    radiusMeters: radius
+  });
+  btn.disabled = false; btn.textContent = 'Simpan Lokasi';
+
+  if (res) {
+    toast('Lokasi ditambahkan.', 'success');
+    ['prj-nama', 'prj-alamat', 'prj-lat', 'prj-lng'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('prj-radius').value = '100';
     loadProyek();
   }
 }
-async function toggleBranch(branchId,newStatus){
-  if(!confirm('Ubah status lokasi menjadi '+newStatus+'?'))return;
-  const res=await api('setBranchStatus',{branchId,status:newStatus});
-  if(res){toast('Status diubah.','success');loadProyek();}
+
+async function toggleBranch(branchId, newStatus) {
+  if (!confirm('Ubah status lokasi menjadi ' + newStatus + '?')) return;
+  const res = await api('setBranchStatus', { branchId: branchId, status: newStatus });
+  if (res) { toast('Status diubah.', 'success'); loadProyek(); }
 }
 
-/* ============ HARI LIBUR ============ */
-async function loadHariLibur(){
-  const tbody=document.getElementById('tabel-libur');
-  tbody.innerHTML='<tr class="empty"><td colspan="4"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('listHolidays',{page:1,pageSize:500},{silent:true});
-  const list=asItems(data);
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="4">Belum ada hari libur.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.slice().sort((a,b)=>String(a.date||a.holidayDate).localeCompare(String(b.date||b.holidayDate))).forEach(h=>{
-    const iso=h.date||h.holidayDate||'';
-    const id=h.holidayId||h.id||iso;
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+fmtDate(iso)+'</b></td>'+
-      '<td>'+hariName(iso)+'</td>'+
-      '<td>'+esc(h.name||h.description||'-')+'</td>'+
-      '<td><button class="btn btn-sm btn-danger" onclick="hapusHariLibur(\''+esc(id)+'\',\''+esc(iso)+'\')">Hapus</button></td>'+
-    '</tr>';
+/* ==========================================================================
+   TAB HARI LIBUR
+   ========================================================================== */
+async function loadHariLibur() {
+  const tbody = document.getElementById('tabel-libur');
+  tbody.innerHTML = '<tr class="empty"><td colspan="4"><div class="loading">Memuat…</div></td></tr>';
+  const data = await api('listHolidays', { page: 1, pageSize: 500 }, { silent: true });
+  const list = asItems(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="4">Belum ada hari libur.</td></tr>'; return; }
+  tbody.innerHTML = '';
+  list.slice().sort((a, b) => String(a.date || a.holidayDate).localeCompare(String(b.date || b.holidayDate))).forEach(h => {
+    const iso = h.date || h.holidayDate || '';
+    const id = h.holidayId || h.id || iso;
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + fmtDate(iso) + '</b></td>' +
+        '<td>' + hariName(iso) + '</td>' +
+        '<td>' + esc(h.name || h.description || '-') + '</td>' +
+        '<td><button class="btn btn-sm btn-danger" onclick="hapusHariLibur(\'' + esc(id) + '\',\'' + esc(iso) + '\')">Hapus</button></td>' +
+      '</tr>';
   });
 }
-async function tambahHariLibur(btn){
-  const tgl=document.getElementById('libur-tanggal').value;
-  const nama=document.getElementById('libur-nama').value.trim();
-  if(!tgl||!nama)return toast('Isi tanggal & keterangan.','error');
-  btn.disabled=true;btn.textContent='Menyimpan…';
-  const res=await api('addHoliday',{date:tgl,name:nama});
-  btn.disabled=false;btn.textContent='Simpan Hari Libur';
-  if(res){
-    toast('Hari libur ditambahkan.','success');
-    document.getElementById('libur-tanggal').value='';
-    document.getElementById('libur-nama').value='';
+
+async function tambahHariLibur(btn) {
+  const tgl = document.getElementById('libur-tanggal').value;
+  const nama = document.getElementById('libur-nama').value.trim();
+  if (!tgl || !nama) return toast('Isi tanggal & keterangan.', 'error');
+
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
+  const res = await api('addHoliday', { date: tgl, name: nama });
+  btn.disabled = false; btn.textContent = 'Simpan Hari Libur';
+
+  if (res) {
+    toast('Hari libur ditambahkan.', 'success');
+    document.getElementById('libur-tanggal').value = '';
+    document.getElementById('libur-nama').value = '';
     loadHariLibur();
   }
 }
-async function hapusHariLibur(idOrDate,iso){
-  if(!confirm('Hapus hari libur ini?'))return;
-  const res=await api('removeHoliday',{holidayId:idOrDate,date:iso||idOrDate});
-  if(res){toast('Hari libur dihapus.','success');loadHariLibur();}
+
+async function hapusHariLibur(idOrDate, iso) {
+  if (!confirm('Hapus hari libur ini?')) return;
+  const res = await api('removeHoliday', { holidayId: idOrDate, date: iso || idOrDate });
+  if (res) { toast('Hari libur dihapus.', 'success'); loadHariLibur(); }
 }
 
-/* ============ LAPORAN ============ */
-async function loadLaporan(){
-  const tbody=document.getElementById('tabel-laporan');
-  const mEl=document.getElementById('laporan-month');
-  if(!mEl.value)mEl.value=currentMonth();
-  tbody.innerHTML='<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
-  const data=await api('getAttendanceReport',{month:mEl.value});
-  if(!data){tbody.innerHTML='<tr class="empty"><td colspan="6">Gagal memuat laporan.</td></tr>';return;}
-  const list=data.employees||data.items||[];
-  if(!list.length){tbody.innerHTML='<tr class="empty"><td colspan="6">Tidak ada data bulan ini.</td></tr>';return;}
-  tbody.innerHTML='';
-  list.forEach(e=>{
-    tbody.innerHTML+='<tr>'+
-      '<td><b>'+esc(e.employeeName||e.employeeId||'-')+'</b></td>'+
-      '<td>'+(e.presentCount||0)+' hari</td>'+
-      '<td>'+(e.lateCount||0)+' kali</td>'+
-      '<td>'+(e.earlyLeaveCount||0)+' kali</td>'+
-      '<td>'+(e.overtimeMinutes||0)+' mnt</td>'+
-      '<td>'+(e.totalWorkdayValue||e.workdayValue||0)+'</td>'+
-    '</tr>';
+/* ==========================================================================
+   TAB LAPORAN
+   ========================================================================== */
+async function loadLaporan() {
+  const tbody = document.getElementById('tabel-laporan');
+  const mEl = document.getElementById('laporan-month');
+  if (!mEl.value) mEl.value = currentMonth();
+  tbody.innerHTML = '<tr class="empty"><td colspan="6"><div class="loading">Memuat…</div></td></tr>';
+
+  const data = await api('getAttendanceReport', { month: mEl.value });
+  if (!data) { tbody.innerHTML = '<tr class="empty"><td colspan="6">Gagal memuat laporan.</td></tr>'; return; }
+
+  const list = data.employees || asItems(data);
+  if (!list.length) { tbody.innerHTML = '<tr class="empty"><td colspan="6">Tidak ada data bulan ini.</td></tr>'; return; }
+  tbody.innerHTML = '';
+  list.forEach(e => {
+    tbody.innerHTML +=
+      '<tr>' +
+        '<td><b>' + esc(e.employeeName || e.employeeId || '-') + '</b></td>' +
+        '<td>' + (e.presentCount || e.hadir || 0) + ' hari</td>' +
+        '<td>' + (e.lateCount || e.terlambat || 0) + ' kali</td>' +
+        '<td>' + (e.earlyLeaveCount || e.pulangCepat || 0) + ' kali</td>' +
+        '<td>' + (e.overtimeMinutes || e.lemburMenit || 0) + ' mnt</td>' +
+        '<td>' + (e.totalWorkdayValue || e.workdayValue || e.nilai || 0) + '</td>' +
+      '</tr>';
   });
 }
-async function exportLaporanCsv(btn){
-  const mEl=document.getElementById('laporan-month');
-  if(!mEl.value)mEl.value=currentMonth();
-  btn.disabled=true;btn.textContent='Menyiapkan…';
-  const data=await api('exportAttendanceReportCsv',{month:mEl.value});
-  btn.disabled=false;btn.textContent='⬇ Unduh CSV';
-  if(!data||!data.csv)return;
-  const blob=new Blob([data.csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=data.fileName||('rekap_'+mEl.value+'.csv');
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
+
+async function exportLaporanCsv(btn) {
+  const mEl = document.getElementById('laporan-month');
+  if (!mEl.value) mEl.value = currentMonth();
+  btn.disabled = true; btn.textContent = 'Menyiapkan…';
+  const data = await api('exportAttendanceReportCsv', { month: mEl.value });
+  btn.disabled = false; btn.textContent = '⬇ Unduh CSV';
+
+  if (!data || !data.csv) { toast('CSV tidak tersedia.', 'error'); return; }
+  const blob = new Blob([data.csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = data.fileName || ('rekap_' + mEl.value + '.csv');
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast('CSV diunduh.','success');
+  toast('CSV diunduh.', 'success');
 }
 
-/* ============ BOOT ============ */
-function bootApp(){
-  hideLogin();
-  switchTab('beranda');
-}
-
-document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('setup-api-url').value=STORE.apiUrl||'';
-  if(STORE.token&&STORE.user&&STORE.apiUrl){
-    api('me',{},{silent:true}).then(me=>{
-      if(me&&me.employeeId){
-        const role=String(me.systemRole||'').toUpperCase();
-        if(ADM_ROLES.indexOf(role)===-1){
-          window.location.href=EMP_PAGE;
-          return;
-        }
-        STORE.user={
-          employeeId:me.employeeId,
-          employeeName:me.employeeName,
-          systemRole:me.systemRole,
-          mustChangePassword:me.mustChangePassword
-        };
-        bootApp();
-      }else{
-        STORE.clear();
-        showLogin('');
-      }
-    });
-  }else{
-    showLogin('');
-  }
-});
+/* ==========================================================================
+   INIT
+   ========================================================================== */
+verifySession();
 </script>
 </body>
 </html>
