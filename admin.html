@@ -77,6 +77,19 @@ tr:hover td{background:#f8fafc}
 .stat.yellow{border-left-color:var(--w)}
 .stat-label{font-size:.75rem;text-transform:uppercase;color:var(--mut);font-weight:600;letter-spacing:.05em;margin-bottom:.5rem}
 .stat-value{font-size:1.75rem;font-weight:700}
+/* Monitor */
+.monitor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.monitor-tools{display:flex;gap:8px}
+.monitor-tools input,.monitor-tools button{padding:6px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;font-size:13px;cursor:pointer}
+.kartu .jabatan{font-size:11px;color:#64748b}
+.kartu .jam{font-size:11px}
+.kartu .jam b{color:#0f172a}
+.badge.b-pulang{background:#dbeafe;color:#1e40af}
+.foto-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center;flex-direction:column}
+.foto-modal.show{display:flex}
+.foto-modal img{max-width:90vw;max-height:80vh;border-radius:10px;background:#fff}
+.foto-modal-title{color:#fff;margin-top:10px;font-size:14px}
+.kosong{grid-column:1/-1;text-align:center;color:#94a3b8;padding:20px;font-style:italic}
 
 /* Modal */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);justify-content:center;align-items:flex-start;padding:2rem 1rem;z-index:999;overflow-y:auto}
@@ -144,19 +157,20 @@ tr:hover td{background:#f8fafc}
     </div>
   </div>
 
-  <div id="tab-monitor" class="tab-content">
-    <div class="card">
-      <div class="card-header"><h3>Monitoring Absensi Harian</h3></div>
-      <div class="filter-bar">
-        <div class="fg"><label>Tanggal</label><input type="date" id="monitor-date" class="fc" onchange="loadMonitor()"></div>
-        <button class="btn btn-outline btn-sm" onclick="loadMonitor()">↻ Muat Ulang</button>
-      </div>
-      <div class="tw"><table>
-        <thead><tr><th>Karyawan</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Lokasi</th><th>Terlambat</th><th>Lembur</th></tr></thead>
-        <tbody id="tabel-monitor"><tr class="empty"><td colspan="7">Memuat…</td></tr></tbody>
-      </table></div>
-    </div>
+  <div class="monitor-head">
+  <h3>Monitoring Absensi Harian</h3>
+  <div class="monitor-tools">
+    <input type="date" id="monTanggal">
+    <button id="btnMonMuat">⟳ Muat Ulang</button>
   </div>
+</div>
+<div id="gridMonitor" class="grid-presensi"><div class="kosong">Memuat…</div></div>
+
+<div id="fotoModal" class="foto-modal">
+  <img id="fotoModalImg" alt="Foto absensi">
+  <div id="fotoModalTitle" class="foto-modal-title"></div>
+</div>
+
 
   <div id="tab-approval" class="tab-content">
     <div class="card">
