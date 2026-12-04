@@ -1095,6 +1095,63 @@ function init() {
     });
 }
 
+function _escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+function muatMonitor(){
+  var tgl=document.getElementById('monTanggal');
+  var t=tgl&&tgl.value?tgl.value:'';
+  document.getElementById('gridMonitor').innerHTML='<div class="kosong">Memuat…</div>';
+  google.script.run.withSuccessHandler(renderMonitor)
+    .withFailureHandler(function(e){
+      document.getElementById('gridMonitor').innerHTML='<div class="kosong">Gagal: '+_escH(e.message)+'</div>';
+    }).getMonitorHarian(t);
+}
+
+function renderMonitor(res){
+  var g=document.getElementById('gridMonitor');
+  var list=(res&&res.karyawan)||[];
+  if(!list.length){g.innerHTML='<div class="kosong">Tidak ada data.</div>';return;}
+  var h='';
+  list.forEach(function(k,i){
+    var telat=k.lateMinutes>0
+      ? ' <span class="badge b-telat">Telat '+k.lateMinutes+'m</span>':'';
+    var cls=k.status==='PULANG'?'pulang':(k.status==='MASUK'?(telat?'telat':'hadir'):'belum');
+    var badgeCls=k.status==='PULANG'?'b-pulang':(k.status==='MASUK'?(k.lateMinutes>0?'b-telat':'b-hadir'):'b-belum');
+    h+='<div class="kartu '+cls+'">'
+      +'<div class="baris1"><div><div class="nama">'+_escH(k.nama)+'</div>'
+      +'<div class="jabatan">'+_escH(k.jabatan)+'</div></div>'
+      +'<span class="badge '+badgeCls+'">'+k.status+'</span></div>'
+      +'<div class="baris2"><div class="jam">'
+      +(k.jamMasuk?'Masuk <b>'+k.jamMasuk+'</b>'+telat:'')+(k.jamMasuk&&k.jamPulang?' &nbsp;·&nbsp; ':'')
+      +(k.jamPulang?'Pulang <b>'+k.jamPulang+'</b>':'')
+      +(!k.jamMasuk?'Belum absen':'')
+      +'</div><div class="foto-btns">'
+      +'<button title="Foto masuk" '+(k.fotoMasukId?'':'disabled')+' onclick="lihatFoto(\''+k.fotoMasukId+'\',\''+_escH(k.nama)+'\',\'Masuk\')">📥</button>'
+      +'<button title="Foto keluar" '+(k.fotoKeluarId?'':'disabled')+' onclick="lihatFoto(\''+k.fotoKeluarId+'\',\''+_escH(k.nama)+'\',\'Pulang\')">📤</button>'
+      +'</div></div></div>';
+    // preload biar modal foto langsung muncul
+    if(k.fotoMasukId){var im1=new Image();im1.src=thumbUrl(k.fotoMasukId);}
+    if(k.fotoKeluarId){var im2=new Image();im2.src=thumbUrl(k.fotoKeluarId);}
+  });
+  g.innerHTML=h;
+}
+
+function thumbUrl(id){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w1000';}
+
+function lihatFoto(fileId,nama,tipe){
+  if(!fileId)return;
+  var m=document.getElementById('fotoModal');
+  var img=document.getElementById('fotoModalImg');
+  document.getElementById('fotoModalTitle').textContent=nama+' — Foto '+tipe;
+  img.onerror=function(){
+    img.onerror=null;
+    google.script.run.withSuccessHandler(function(b64){if(b64)img.src=b64;}).getFotoBase64(fileId);
+  };
+  img.src=thumbUrl(fileId); // sudah di-preload → instan
+  m.classList.add('show');
+  m.onclick=function(){m.classList.remove('show');img.src='';};
+}
+
 /* ================= BOOTSTRAP ================= */
 
 if (document.readyState === 'loading') {
